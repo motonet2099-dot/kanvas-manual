@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanvas - 管理者操作マニュアル</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+  }
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #c0392b 0%, #8e2820 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(192,57,43,0.3);
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 32px; font-weight: 700; }
+  .hero .subtitle { margin: 0; font-size: 16px; opacity: 0.95; line-height: 1.6; }
+  .hero .role-badge {
+    display: inline-block; background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 4px 14px; border-radius: 20px;
+    font-size: 13px; margin-top: 12px;
+  }
+  /* Kanvas ロゴ（ヒーロー内） */
+  .kanvas-logo {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-bottom: 6px; user-select: none;
+  }
+  .kanvas-logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 10px;
+    color: white; font-weight: 800; font-size: 28px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+  }
+  .kanvas-logo-text {
+    font-size: 36px; font-weight: 700; color: white;
+    letter-spacing: -0.5px;
+  }
+  .toc {
+    position: sticky; top: 24px; align-self: start;
+    background: white; border-radius: 10px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px); overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #7f8c8d;
+    margin: 0 0 12px 0; font-weight: 600;
+  }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc a {
+    display: block; padding: 6px 8px; color: #5d6d7e;
+    text-decoration: none; font-size: 13px;
+    border-radius: 4px; transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover { background: #fdecea; color: #c0392b; border-left-color: #c0392b; }
+  .toc .toc-admin-only {
+    color: #c0392b; font-weight: 500;
+  }
+  .content {
+    background: white; border-radius: 10px;
+    padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+  h2 {
+    font-size: 22px; color: #2c3e50;
+    margin-top: 40px; margin-bottom: 16px;
+    padding-bottom: 10px; border-bottom: 2px solid #c0392b;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+  h2 .admin-tag {
+    display: inline-block;
+    background: #c0392b; color: white;
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 10px; margin-left: 8px;
+    vertical-align: middle; font-weight: 500;
+  }
+  h3 {
+    font-size: 17px; color: #34495e;
+    margin-top: 24px; margin-bottom: 10px;
+    padding-left: 10px; border-left: 4px solid #c0392b;
+    scroll-margin-top: 24px;
+  }
+  h4 {
+    font-size: 15px; color: #34495e;
+    margin-top: 18px; margin-bottom: 8px;
+  }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  ul li, ol li { margin: 5px 0; }
+  strong { color: #2c3e50; font-weight: 600; }
+  code {
+    background: #f4f6f8; color: #d63384;
+    padding: 2px 6px; border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9em; border: 1px solid #e8ebee;
+  }
+  pre {
+    background: #2c3e50; color: #ecf0f1;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; margin: 14px 0;
+    font-size: 13px; line-height: 1.6;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+  hr { border: none; border-top: 1px solid #e1e8ed; margin: 32px 0; }
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 14px 0; font-size: 14px;
+  }
+  th, td { padding: 10px 14px; text-align: left; border: 1px solid #e1e8ed; }
+  th { background: #fdecea; color: #2c3e50; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  td:first-child { white-space: nowrap; }
+  .alert {
+    padding: 12px 16px; border-radius: 6px;
+    margin: 14px 0; border-left: 4px solid;
+    font-size: 14px;
+  }
+  .alert-info { background: #e3f2fd; border-color: #1976d2; color: #0d47a1; }
+  .alert-warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+  .alert-danger { background: #fdecea; border-color: #c0392b; color: #c0392b; }
+  .card-preview {
+    background: white; border: 1px solid #e0e0e0;
+    border-left: 4px solid #e74c3c; border-radius: 6px;
+    padding: 12px 14px; max-width: 320px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    font-size: 14px; margin: 12px 0;
+  }
+  .card-preview .card-title { font-weight: 600; margin-bottom: 4px; }
+  .card-preview .card-desc { font-size: 12px; color: #666; margin-bottom: 8px; line-height: 1.4; }
+  .card-preview .card-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11px; color: #999; }
+  .badge { padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+  .badge-high { background: #fee; color: #e74c3c; }
+  .badge-attach { background: #e3f2fd; color: #1976d2; }
+  .badge-user { background: #e3f2fd; color: #1976d2; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; padding: 0 12px; }
+    .toc { position: static; max-height: none; margin-bottom: 16px; }
+    .content { padding: 20px; }
+    .hero { padding: 32px 16px; }
+    .hero h1 { font-size: 24px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; }
+  }
+  @media print {
+    body { background: white; }
+    .toc { display: none; }
+    .page { display: block; padding: 0; }
+    .hero { background: #c0392b !important; -webkit-print-color-adjust: exact; }
+    .content { box-shadow: none; border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-logo">
+    <div class="kanvas-logo-icon">K</div>
+    <div class="kanvas-logo-text">Kanvas</div>
+  </div>
+  <p class="subtitle">操作マニュアル</p>
+  <div class="role-badge">🔧 管理者向け</div>
+</div>
+
+<div class="page">
+  <aside class="toc">
+    <h3>📑 目次</h3>
+    <ul>
+      <li><a href="#login">🔑 ログイン・ログアウト</a></li>
+      <li><a href="#session">⏱️ セッション</a></li>
+      <li><a href="#boards">📚 ボード操作</a></li>
+      <li><a href="#tasks">✅ タスク操作</a></li>
+      <li><a href="#attachments">📎 ファイル添付</a></li>
+      <li><a href="#columns" class="toc-admin-only">🗂️ カラム管理</a></li>
+      <li><a href="#users" class="toc-admin-only">👥 ユーザー管理</a></li>
+      <li><a href="#mfa">🔐 2段階認証 (2FA)</a></li>
+      <li><a href="#security">🔒 セキュリティ</a></li>
+      <li><a href="#backup" class="toc-admin-only">💾 バックアップ</a></li>
+      <li><a href="#mail" class="toc-admin-only">📧 メール取り込み</a></li>
+    </ul>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee;font-size:11px;color:#999;line-height:1.5">
+      <span style="color:#c0392b;font-weight:600">赤字</span> は管理者専用機能
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <div class="alert alert-info">
+      💡 このマニュアルは <strong>管理者向け</strong>です。タスク操作など全ユーザー共通の機能に加えて、<strong>カラム管理・ユーザー管理・バックアップ・メール設定</strong>などの管理者専用機能について説明します。
+    </div>
+
+    <h2 id="login">🔑 ログイン・ログアウト</h2>
+
+    <h3>ログイン</h3>
+    <ol>
+      <li>ブラウザでアプリのURLを開く</li>
+      <li>ユーザーID とパスワードを入力して「ログイン」をクリック</li>
+    </ol>
+
+    <h3>ログアウト</h3>
+    <p>右上「☰」メニュー →「🚪 ログアウト」をクリック。</p>
+
+    <hr>
+
+    <h2 id="session">⏱️ セッションについて</h2>
+    <ul>
+      <li><strong>アイドルタイムアウト</strong>: 最後の操作から <strong>30分間</strong> 操作がない場合、自動的にログアウトされます</li>
+      <li><strong>セッション保持期間</strong>: ブラウザを閉じても <strong>24時間以内</strong> に再度開けばログイン状態が復元されます（30分以内に再アクセスした場合）</li>
+      <li>画面を開いている間は60秒ごとに自動更新が行われるため、見ているだけでもタイムアウトしません</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="boards">📚 ボード操作</h2>
+
+    <h3>ボードの切替</h3>
+    <p>画面左上のドロップダウン（「📋 ボード名 ▼」）をクリックするとボード一覧が表示されます。クリックするだけで切り替えられます。</p>
+
+    <h3>ボードの作成</h3>
+    <ol>
+      <li>左上ドロップダウン → 「＋ 新しいボードを作成」</li>
+      <li>絵文字とボード名を入力</li>
+      <li>「作成」をクリック</li>
+      <li>未着手 / 進行中 / 完了 の3カラムでスタート（後でカスタマイズ可能）</li>
+    </ol>
+
+    <h3>ボードの編集・削除</h3>
+    <p>ボード切替ドロップダウン →「⚙️ ボード管理」から操作します。</p>
+    <table>
+      <thead><tr><th>操作</th><th>権限</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>名前・絵文字の変更</td><td>全員</td><td>各ボードの「編集」ボタンをクリック</td></tr>
+        <tr><td>削除</td><td><strong style="color:#c0392b">管理者のみ</strong></td><td>タスク・カラム・添付ファイルも全て削除される</td></tr>
+      </tbody>
+    </table>
+    <div class="alert alert-danger">
+      ⚠️ ボードを削除すると<strong>そのボードの全タスク・全カラム・全添付ファイルが完全に削除されます</strong>。削除前に確認画面でボード名の入力確認があります。最後の1ボードは削除できません。
+    </div>
+
+    <hr>
+
+    <h2 id="tasks">✅ タスク操作</h2>
+
+    <h3>タスクの追加</h3>
+    <p>右上の「＋ 新規タスク」ボタン、またはカラムヘッダー右の「＋」ボタンをクリックします。</p>
+    <p>入力できる項目: タイトル / 説明 / 優先度 / 担当者 / カラム / 締切日時 / 添付ファイル</p>
+
+    <h3>タスクの編集・削除</h3>
+    <p>カードをクリックすると編集モーダルが開きます。変更後「保存」、削除する場合は「削除」ボタン（赤）をクリック。</p>
+
+    <h3>説明欄を広げる</h3>
+    <p>「説明」欄の右下三角マーク（◢）をドラッグすると、縦・横自由に拡縮できます。横にも広がり、モーダル枠も追従して拡張されます（最大画面幅の95%まで）。閉じて開き直すと元のサイズに戻ります。</p>
+
+    <h3>カラム間の移動</h3>
+    <ul>
+      <li><strong>PC</strong>: カードをドラッグして移動先カラムにドロップ</li>
+      <li><strong>スマホ</strong>: カードをタップ → 編集モーダル → カラムを選択して「保存」</li>
+    </ul>
+
+    <h3>カードの見方</h3>
+    <div class="card-preview">
+      <div class="card-title"><span style="background:#e74c3c;color:white;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:bold;letter-spacing:0.5px">NEW</span> タスクのタイトル</div>
+      <div class="card-desc">説明の冒頭（3行まで表示）</div>
+      <div class="card-meta">
+        <span class="badge badge-high">高</span>
+        <span class="badge badge-user">👤 担当者名</span>
+        <span class="badge badge-attach">📎 2</span>
+        <span style="padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600;background:#fde8e8;color:#e74c3c;white-space:nowrap">📅 5/31</span>
+        <span style="margin-left:auto;font-size:10px;color:#999;white-space:nowrap">🕐 5/22 14:15</span>
+      </div>
+    </div>
+    <ul>
+      <li><strong>🔴 NEW バッジ</strong>: メール由来の未読タスク（カードを開くと消える）</li>
+      <li>左端の色: 優先度（赤=高、黄=中、灰=低）</li>
+      <li>📎 件数: 添付ファイル数 / 📅 締切日時（色で状態） / 🕐 最終更新日時</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="attachments">📎 ファイル添付</h2>
+    <p>タスク作成モーダル「📎 ファイルを選択」、または編集モーダル「＋ ファイルを添付」から追加可能。<strong>1ファイル最大 5MB</strong>、実行ファイル（<code>.exe</code> <code>.sh</code> <code>.php</code> 等）は不可。</p>
+    <ul>
+      <li><strong>ダウンロード</strong>: 編集モーダルのファイル名をクリック</li>
+      <li><strong>削除</strong>: ファイル名右の「×」ボタン</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="columns">🗂️ カラム管理<span class="admin-tag">管理者専用</span></h2>
+    <p>右上「☰」メニュー →「🗂️ カラム管理」から操作します（管理者ログイン時のみ表示）。</p>
+
+    <table>
+      <thead><tr><th>操作</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>追加</td><td>「＋ カラム追加」ボタン。名前・絵文字・色を設定</td></tr>
+        <tr><td>編集</td><td>名前・絵文字・色を変更</td></tr>
+        <tr><td>並び替え</td><td>▲▼ ボタンで順番を変更（ボードの列順に反映）</td></tr>
+        <tr><td>削除</td><td>タスクが残っている場合は移動先カラムを指定</td></tr>
+      </tbody>
+    </table>
+    <div class="alert alert-info">
+      最後の1カラムは削除できません。色はプリセット12色またはカラーピッカー（<code>#RRGGBB</code>形式）で指定できます。
+    </div>
+
+    <h3>カラムの編集手順</h3>
+    <ol>
+      <li>右上「☰」→「🗂️ カラム管理」を開く</li>
+      <li>変更したいカラムの「編集」ボタンをクリック</li>
+      <li>絵文字・カラム名・色を編集して「保存」をクリック</li>
+    </ol>
+
+    <hr>
+
+    <h2 id="users">👥 ユーザー管理<span class="admin-tag">管理者専用</span></h2>
+    <p>右上「☰」メニュー →「⚙️ ユーザー管理」から操作します。</p>
+
+    <h3>権限の違い</h3>
+    <table>
+      <thead><tr><th>操作</th><th>管理者</th><th>一般ユーザー</th></tr></thead>
+      <tbody>
+        <tr><td>タスクの追加・編集・削除</td><td>✅</td><td>✅</td></tr>
+        <tr><td>ボードの作成・編集</td><td>✅</td><td>✅</td></tr>
+        <tr><td>自分のプロフィール変更</td><td>✅</td><td>✅</td></tr>
+        <tr><td>メール手動チェック</td><td>✅</td><td>✅</td></tr>
+        <tr><td>カラム管理</td><td>✅</td><td>—</td></tr>
+        <tr><td>ボードの削除</td><td>✅</td><td>—</td></tr>
+        <tr><td>ユーザーの追加・削除</td><td>✅</td><td>—</td></tr>
+        <tr><td>他ユーザーのパスワードリセット</td><td>✅</td><td>—</td></tr>
+        <tr><td>バックアップ</td><td>✅</td><td>—</td></tr>
+        <tr><td>メール取り込み設定</td><td>✅</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <h3>ユーザーの追加</h3>
+    <ol>
+      <li>「⚙️ ユーザー管理」→「＋ ユーザー追加」をクリック</li>
+      <li>ID・表示名・パスワード・権限を設定して「追加」</li>
+    </ol>
+    <div class="alert alert-info">
+      IDは一度作ると変更できません。英数字とアンダースコア、2〜20文字。
+    </div>
+
+    <h3>ユーザーの編集</h3>
+    <ol>
+      <li>「⚙️ ユーザー管理」を開く</li>
+      <li>編集したいユーザーの「編集」ボタンをクリック</li>
+      <li>表示名・パスワード（リセット）・権限を変更して「保存」</li>
+    </ol>
+
+    <h3>パスワードのリセット</h3>
+    <p>管理者は他のユーザーのパスワードを直接変更できます（現在のパスワード入力不要）。一般ユーザーから「パスワードを忘れた」と相談を受けた時に対応します。</p>
+
+    <h3>ユーザーの削除</h3>
+    <p>削除したいユーザーの「削除」ボタンをクリック。</p>
+    <div class="alert alert-warning">
+      <strong>削除前にご確認：</strong>
+      <ul style="margin:6px 0">
+        <li>自分自身は削除不可</li>
+        <li>最後の管理者は削除・降格不可</li>
+        <li>ユーザーを削除してもタスクは残ります（担当者表示が消えるだけ）</li>
+      </ul>
+    </div>
+
+    <hr>
+
+    <h2 id="mfa">🔐 2段階認証 (2FA)</h2>
+    <p>ログイン時にパスワードに加えて、スマホアプリで生成される6桁コードを要求する仕組み。任意（オプトイン）で各ユーザーが個別に有効化できます。</p>
+    <div class="alert alert-info">💡 既存ユーザーへの影響はゼロです。設定した人だけ次回ログインから2FA画面が出ます。</div>
+
+    <h3>自分（管理者）の2FA設定</h3>
+    <p>右上「☰」→「⚙️ ユーザー管理」→ ページ下部「🔐 2段階認証」セクション。一般ユーザーと同じ手順で設定できます。詳細は <strong>「マイ設定の2FA有効化」</strong>（下記）参照。</p>
+
+    <h3>必要なもの（ユーザーに案内）</h3>
+    <p>スマホに以下のいずれかの認証アプリ（無料）：</p>
+    <ul>
+      <li>Google Authenticator / Microsoft Authenticator / Authy / 1Password など</li>
+    </ul>
+
+    <h3>マイ設定の2FA有効化手順</h3>
+    <ol>
+      <li>右上「☰」→「⚙️ ユーザー管理」（または「マイ設定」）を開く</li>
+      <li>下にスクロール →「🔐 2段階認証」セクション</li>
+      <li>「2段階認証を有効化」をクリック</li>
+      <li>QRコードを認証アプリでスキャン</li>
+      <li>アプリの6桁を入力 →「確認して有効化」</li>
+      <li>バックアップコード10個を表示 → 必ず保存（コピー or 印刷）</li>
+    </ol>
+
+    <h3>ログイン時の動作</h3>
+    <ol>
+      <li>ID＋パスワード入力 →「ログイン」</li>
+      <li>2FAコード入力画面が表示される</li>
+      <li>認証アプリの6桁、または8桁のバックアップコードを入力</li>
+      <li>「このデバイスを記憶」にチェック → 30日間そのブラウザで2FA省略</li>
+    </ol>
+
+    <h3>管理者専用：他ユーザーの2FAリセット<span class="admin-tag" style="font-size:11px">管理者専用</span></h3>
+    <p>ユーザーが <strong>スマホ紛失＋バックアップコードも紛失</strong> で詰んだ時の救済機能です。</p>
+    <ol>
+      <li>「⚙️ ユーザー管理」を開く</li>
+      <li>2FAが有効になっているユーザーの行に <strong>オレンジ色「2FA解除」</strong>ボタンが表示される</li>
+      <li>クリック → 確認ダイアログ → OK でリセット</li>
+      <li>リセット後、本人がもう一度設定する必要がある旨を伝える</li>
+    </ol>
+    <div class="alert alert-warning">
+      ⚠️ <strong>リセットはセキュリティ低下を伴う操作です。</strong>本人確認をした上で実行してください。<br>
+      （成りすまし防止のため、対面・電話・本人しか知らない情報での確認を推奨）
+    </div>
+
+    <h3>管理者画面での確認</h3>
+    <p>ユーザー一覧テーブルの「2FA」列で、各ユーザーの2FA設定状況が一目で分かります：</p>
+    <ul>
+      <li><strong>🔐 有効</strong>（緑） — 2FA設定済み</li>
+      <li><strong>無効</strong>（グレー） — 未設定</li>
+    </ul>
+
+    <h3>運用上のヒント</h3>
+    <ul>
+      <li><strong>段階的な導入</strong>：まず管理者だけ試して、問題なければ家族・チームに案内</li>
+      <li><strong>バックアップコードの管理</strong>：パスワード管理アプリ（1Password、Bitwarden 等）に保存推奨</li>
+      <li><strong>時刻ズレ</strong>：スマホとサーバの時計が30秒以上ズレるとコードが合わない → スマホの時刻は「自動」設定が必須</li>
+      <li><strong>強制ではない</strong>：使いたい人だけ使う設計なので、無理に全員に強制しない方が円滑</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="security">🔒 セキュリティ</h2>
+
+    <h3>パスワードのルール</h3>
+    <ul>
+      <li>最小 <strong>8文字</strong>（10文字以上を推奨）</li>
+      <li>英数字・記号が使用可能</li>
+    </ul>
+
+    <h3>セッション管理</h3>
+    <ul>
+      <li>30分間操作がないと自動ログアウト</li>
+      <li>ブラウザを閉じても24時間以内・かつ30分以内に再アクセスすればログイン状態を維持</li>
+    </ul>
+
+    <h3>データファイルの保護</h3>
+    <ul>
+      <li><code>data/</code> フォルダには <code>.htaccess</code> で直接 URL アクセスを禁止</li>
+      <li>パスワードはハッシュ化（password_hash）して保存</li>
+      <li>添付ファイルは実行可能拡張子をブロック</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="backup">💾 バックアップ<span class="admin-tag">管理者専用</span></h2>
+    <p>右上「☰」メニュー →「💾 バックアップ」から <code>backup.php</code> を開きます。</p>
+
+    <h3>バックアップ対象</h3>
+    <p><code>data/</code> フォルダ全体 ＋ メール取り込み設定ファイルが ZIP にまとめられます。</p>
+    <table>
+      <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><code>data/users.json</code></td><td>全ユーザーアカウント</td></tr>
+        <tr><td><code>data/boards.json</code></td><td>全ボード一覧</td></tr>
+        <tr><td><code>data/tasks-{boardId}.json</code></td><td>各ボードのタスク</td></tr>
+        <tr><td><code>data/columns-{boardId}.json</code></td><td>各ボードのカラム設定</td></tr>
+        <tr><td><code>data/attachments/</code></td><td>添付ファイル（容量に注意）</td></tr>
+        <tr><td><code>mail-import-config.json</code></td><td>メール取り込み設定（※ファイルが存在する場合のみ）</td></tr>
+      </tbody>
+    </table>
+    <div class="alert alert-danger">⚠️ <code>mail-import-config.json</code> には IMAP/POP3 のパスワードが含まれています。ZIPファイルは厳重に保管してください。</div>
+
+    <h3>バックアップの作成</h3>
+
+    <h4>💻 PCにダウンロード</h4>
+    <p>「⬇️ ダウンロード」をクリックすると ZIP がブラウザのダウンロードとして保存されます。</p>
+
+    <h4>🗂️ サーバーに保存</h4>
+    <p>「保存先フォルダ」にパスを入力して「💾 サーバーに保存」をクリック。</p>
+    <ul>
+      <li>デフォルトは <code>backups</code></li>
+      <li>保存フォルダには自動で <code>.htaccess</code> が作成され、直接URLアクセスはできません</li>
+    </ul>
+    <p>ファイル名形式: <code>kanvas-backup-YYYYMMDD-HHMMSS.zip</code>（旧 <code>mykanban-backup-*</code> 形式も認識）</p>
+
+    <h3>🤖 自動バックアップ（cron）</h3>
+    <p>Xserver の cron と組み合わせて、定期的にバックアップを自動取得できます。世代数を超えた古いバックアップは自動削除されます。</p>
+
+    <h4>主な仕様</h4>
+    <ul>
+      <li><strong>実行</strong>：cron で <code>backup-cli.php</code> を定期実行</li>
+      <li><strong>保存先</strong>：<code>backups/auto/</code>（手動バックアップとは別フォルダ）</li>
+      <li><strong>世代管理</strong>：設定した世代数を超えた古いZIPを自動削除（古い順）</li>
+      <li><strong>設定保存</strong>：<code>data/backup-settings.json</code></li>
+      <li><strong>実行ログ</strong>：<code>backup.log</code></li>
+    </ul>
+
+    <h4>設定手順</h4>
+    <ol>
+      <li>右上「☰」→「💾 バックアップ」を開く</li>
+      <li>「🤖 自動バックアップ (cron)」セクション → <strong>「⚙️ 設定を変更する」</strong>を開く
+        <ul>
+          <li><strong>保持世代数</strong>：1〜365（推奨：毎日実行＋14世代＝2週間）</li>
+          <li><strong>添付ファイルを含める</strong>：含めるとZIPが大きくなるが完全バックアップ</li>
+        </ul>
+      </li>
+      <li>「設定を保存」</li>
+      <li><strong>「▶️ 今すぐテスト実行」</strong>でまず動作確認</li>
+      <li>「📅 cron設定方法」を開いて表示されるコマンドをコピー</li>
+      <li>Xserver サーバーパネル →「cron設定」→「cron追加」</li>
+      <li>実行時刻を設定（例：毎日午前3時 → 分: 0, 時間: 3, 日: *, 月: *, 曜日: *）</li>
+      <li>コマンド欄に貼り付け（ユーザー名・ドメイン名を実際のものに置換）</li>
+      <li>「追加」で登録完了</li>
+    </ol>
+
+    <h4>運用上のポイント</h4>
+    <ul>
+      <li><strong>頻度の目安</strong>：毎日推奨。データ変化が激しいなら朝晩2回も可</li>
+      <li><strong>世代数</strong>：14世代（2週間）が標準。長期保管したいなら30以上</li>
+      <li><strong>容量確認</strong>：自動バックアップが溜まる前に、想定容量を Xserver の制限と照らし合わせる
+        <ul>
+          <li>例：1ZIP 100MB × 14世代 = 1.4GB</li>
+        </ul>
+      </li>
+      <li><strong>定期的にローカルへ</strong>：自動バックアップは「サーバ内の保険」。万全を期すならローカルにもダウンロードしておく（月1回など）</li>
+      <li><strong>ログ確認</strong>：「📜 実行ログ」を開いて、定期的にエラーが出ていないかチェック</li>
+    </ul>
+
+    <div class="alert alert-warning">
+      ⚠️ <strong>容量超過に注意：</strong> 添付ファイルが多いボードでは、自動バックアップが溜まると Xserver のディスク容量を圧迫します。最初は世代数を控えめにして、容量の様子を見ながら調整してください。
+    </div>
+
+    <h3>復元方法</h3>
+    <ol>
+      <li>ZIP を展開する</li>
+      <li>サーバー上の <code>data/</code> フォルダを、ZIP内の <code>data/</code> フォルダで上書きコピー</li>
+      <li>ZIP に <code>mail-import-config.json</code> が含まれていれば、それもアプリのルートに上書きコピー</li>
+    </ol>
+    <div class="alert alert-info">💡 手動・自動・cronのどのバックアップZIPでも、復元手順は同じです。</div>
+
+    <hr>
+
+    <h2 id="mail">📧 メール取り込み<span class="admin-tag">管理者専用</span></h2>
+    <p>メールを受信すると、自動でタスクとしてボードに登録される機能です。サーバー側で動作する cron （定期実行）に加え、ユーザーが手動でチェックすることもできます。</p>
+    <p>詳細な設定手順は別マニュアル <a href="mail-import-guide.html"><strong>📧 メール取り込み機能 設定ガイド</strong></a> を参照してください。</p>
+
+    <h3>初期設定</h3>
+    <ol>
+      <li>右上「☰」→「📧 メール設定」を開く（管理者のみ表示）</li>
+      <li>IMAP/POP3 接続情報・送信元制限・担当者マッピング等を入力</li>
+      <li>「保存」をクリックすると <code>mail-import-config.json</code> が生成される</li>
+    </ol>
+
+    <h3>cron 設定（自動取り込み）</h3>
+    <p>Xserver の場合、サーバーパネルの「Cron設定」で以下を登録：</p>
+    <pre><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanvas/mail-import.php</code></pre>
+    <p>実行間隔の目安：5〜15分ごと</p>
+
+    <h3>手動チェック（全ユーザー可能）</h3>
+    <ol>
+      <li>右上「☰」→「📧 メール着信チェック」</li>
+      <li>新着があれば「📬 N件取り込みました」、なければ「📭 新着メールはありませんでした」</li>
+    </ol>
+
+    <h3>動作の仕組み</h3>
+    <ul>
+      <li>設定された全アカウント（IMAP/POP3）に接続し、未読／未取得メールを取り込み</li>
+      <li>送信元アドレスから担当者・ボードを自動判定</li>
+      <li>件名がタスクのタイトル、本文が説明として登録</li>
+      <li>メールに添付ファイルがあれば<strong>そのままタスクの添付ファイル</strong>として登録（1ファイル最大10MB）</li>
+      <li>カードに赤い「<strong>NEW</strong>」バッジ表示（クリックで消える）</li>
+      <li>取り込み済みメールは IMAP では既読化、POP3 では削除</li>
+      <li>処理結果は <code>mail-import.log</code> に記録</li>
+    </ul>
+
+    <h3>添付ファイルの取り込み</h3>
+    <ul>
+      <li>1ファイルあたり<strong>最大 10MB</strong></li>
+      <li>10MBを超えるファイルはスキップ（ログに記録）</li>
+      <li>セキュリティ上、危険な拡張子（<code>.php</code> <code>.exe</code> <code>.bat</code> <code>.cmd</code> 等）はスキップ</li>
+      <li>同じ名前のファイルが複数ある場合は <code>filename(2).pdf</code> のように連番付きで保存</li>
+    </ul>
+    <div class="alert alert-warning">⚠️ 大容量の添付ファイルが多い場合、サーバーのディスク容量に注意してください。</div>
+
+    <h3>ログ確認とトラブル対応</h3>
+    <ul>
+      <li>管理画面の「📧 メール設定」内でログ閲覧可能</li>
+      <li>サーバ上の <code>mail-import.log</code> を直接確認することもできる</li>
+      <li>取り込み失敗時はログにエラー内容（接続失敗・認証失敗・パース失敗など）が記録される</li>
+    </ul>
+
+    <hr>
+
+    <p style="text-align:center;color:#95a5a6;font-size:12px;margin-top:32px">
+      📋 Kanvas - 管理者操作マニュアル
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>

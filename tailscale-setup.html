@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tailscale 設定手順 - 外出先からKanvasへアクセス</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+
+  /* ===== ヒーロー ===== */
+  .hero {
+    background: linear-gradient(135deg, #5e35b1 0%, #3949ab 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(94,53,177,0.3);
+  }
+  .hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .hero .subtitle {
+    margin: 0;
+    font-size: 16px;
+    opacity: 0.95;
+    line-height: 1.6;
+  }
+  .hero .badges {
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero .badge {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* ===== サイドバー目次 ===== */
+  .toc {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7f8c8d;
+    margin: 0 0 12px 0;
+    font-weight: 600;
+  }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a {
+    display: block;
+    padding: 6px 8px;
+    color: #5d6d7e;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 4px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover {
+    background: #f0ecfa;
+    color: #5e35b1;
+    border-left-color: #5e35b1;
+  }
+  .toc .toc-time {
+    margin-top: 16px;
+    padding: 10px;
+    background: #f0ecfa;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #5e35b1;
+    text-align: center;
+  }
+
+  /* ===== メインコンテンツ ===== */
+  .content {
+    background: white;
+    border-radius: 10px;
+    padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+
+  h2 {
+    font-size: 24px;
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #5e35b1;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+  h2 .step-tag {
+    display: inline-block;
+    background: #5e35b1;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    margin-right: 10px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  h3 {
+    font-size: 18px;
+    color: #34495e;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 4px solid #5e35b1;
+    scroll-margin-top: 24px;
+  }
+
+  h4 {
+    font-size: 15px;
+    color: #34495e;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+
+  p { margin: 12px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  ul li, ol li { margin: 6px 0; }
+  strong { color: #2c3e50; font-weight: 600; }
+
+  /* ===== コード ===== */
+  code {
+    background: #f4f6f8;
+    color: #5e35b1;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9em;
+    border: 1px solid #e8ebee;
+  }
+
+  pre {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid #34495e;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+  }
+
+  /* ===== フロー図 ===== */
+  .flow-diagram {
+    background: #f8f6fc;
+    border: 2px dashed #5e35b1;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+  }
+  .flow-step:not(:last-child) {
+    border-bottom: 1px dashed #d4c5ec;
+  }
+  .flow-num {
+    background: #5e35b1;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 32px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ===== ステップカード ===== */
+  .step {
+    background: #f8f6fc;
+    border-left: 4px solid #5e35b1;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 12px 0;
+  }
+  .step .step-num {
+    display: inline-block;
+    background: #5e35b1;
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+
+  /* ===== アラート ===== */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 14px 0;
+    border-left: 4px solid;
+  }
+  .alert-info {
+    background: #e3f2fd;
+    border-color: #1976d2;
+    color: #0d47a1;
+  }
+  .alert-warning {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+  }
+  .alert-danger {
+    background: #fee;
+    border-color: #e74c3c;
+    color: #c0392b;
+  }
+  .alert-success {
+    background: #e8f5e9;
+    border-color: #2e7d32;
+    color: #1b5e20;
+  }
+  .alert-tip {
+    background: #f0ecfa;
+    border-color: #5e35b1;
+    color: #311b92;
+  }
+
+  /* ===== デバイスカード ===== */
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .device-card {
+    background: white;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .device-card .device-icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .device-card h4 {
+    margin: 4px 0 8px 0;
+    color: #5e35b1;
+    font-size: 16px;
+  }
+  .device-card ol {
+    padding-left: 20px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .device-card li { margin: 4px 0; }
+
+  /* ===== テーブル ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid #e1e8ed;
+  }
+  th {
+    background: #f0ecfa;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* ===== 区切り線 ===== */
+  hr {
+    border: none;
+    border-top: 1px solid #e1e8ed;
+    margin: 36px 0;
+  }
+
+  /* ===== チェックリスト ===== */
+  .checklist {
+    list-style: none;
+    padding-left: 0;
+  }
+  .checklist li {
+    padding-left: 28px;
+    position: relative;
+    margin: 8px 0;
+  }
+  .checklist li::before {
+    content: "☐";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #5e35b1;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .checklist li.done::before {
+    content: "☑";
+    color: #2e7d32;
+  }
+
+  /* ===== モバイル ===== */
+  @media (max-width: 900px) {
+    .page {
+      grid-template-columns: 1fr;
+      padding: 0 12px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      margin-bottom: 16px;
+    }
+    .content {
+      padding: 20px;
+    }
+    .hero {
+      padding: 32px 16px;
+    }
+    .hero h1 {
+      font-size: 24px;
+    }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; }
+    .device-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== 印刷用 ===== */
+  @media print {
+    body { background: white; }
+    .toc { display: none; }
+    .page { display: block; padding: 0; }
+    .hero { background: #5e35b1 !important; -webkit-print-color-adjust: exact; }
+    .content { box-shadow: none; border: none; padding: 0; }
+    pre, code { font-size: 11px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+  }
+
+  /* Kanvas ミニロゴ（ヘッダーバッジ） */
+  .kanvas-mini-logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px 6px 6px; border-radius: 24px;
+    margin-bottom: 16px; user-select: none;
+  }
+  .kanvas-mini-logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 6px;
+    color: white; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .kanvas-mini-logo-text {
+    font-size: 14px; font-weight: 700; color: white;
+    letter-spacing: -0.2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-mini-logo">
+    <div class="kanvas-mini-logo-icon">K</div>
+    <div class="kanvas-mini-logo-text">Kanvas</div>
+  </div>  <h1>🔐 Tailscale 設定手順</h1>
+  <p class="subtitle">
+    外出先からKanvasにアクセスするための<br>
+    ポート開放不要なVPN設定ガイド
+  </p>
+  <div class="badges">
+    <span class="badge">⏱️ 所要時間: 約20〜30分</span>
+    <span class="badge">💰 個人利用無料(100台まで)</span>
+    <span class="badge">🔓 ポート開放不要</span>
+    <span class="badge">🔒 暗号化通信</span>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="toc">
+    <h3>📑 目次</h3>
+    <ul>
+      <li><a href="#overview">📖 全体の流れ</a></li>
+      <li><a href="#step1">①  アカウント作成</a></li>
+      <li><a href="#step2">②  NASにインストール</a></li>
+      <li><a href="#magicdns">MagicDNS 設定</a></li>
+      <li><a href="#step3">③  スマホにインストール</a></li>
+      <li><a href="#step4">④  PCにインストール</a></li>
+      <li><a href="#step5">⑤  動作確認</a></li>
+      <li><a href="#share">👥 メンバー招待</a></li>
+      <li><a href="#extras">⚡ 便利な追加設定</a></li>
+      <li><a href="#troubleshoot">🛠️ トラブル対処</a></li>
+      <li><a href="#checklist">✅ 確認リスト</a></li>
+    </ul>
+    <div class="toc-time">
+      💡 5人で使うなら<br>各メンバー15分程度
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <h2 id="overview">📖 全体の流れ</h2>
+    <p>Tailscale は、自宅NASに外出先からアクセスするためのVPNサービスです。NURO光のような<strong>ポート開放が難しい環境でも問題なく動作</strong>します。設定は以下の5ステップ。</p>
+
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div><strong>Tailscaleアカウントを作成</strong> - Google等でログイン</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div><strong>NAS(DS223j)にTailscaleをインストール</strong> - パッケージセンターから</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div><strong>スマホにTailscaleをインストール</strong> - App Store / Google Play</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div><strong>PCにTailscaleをインストール</strong> - 公式サイトからDL</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div><strong>動作確認</strong> - LTE接続でカンバンにアクセス</div>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <strong>💡 Tailscaleの特徴</strong><br>
+      無料プラン(Personal Plan)で<strong>最大100台まで</strong>使えます。5人家族なら全く問題ありません。各デバイス間は暗号化されたP2P接続で、回線業者のCGNAT・NAT等の制約も回避できます。
+    </div>
+
+    <hr>
+
+    <h2 id="step1"><span class="step-tag">STEP 1</span>Tailscaleアカウントを作成</h2>
+
+    <p>ブラウザで <a href="https://tailscale.com" target="_blank">https://tailscale.com</a> にアクセスします。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>右上の「<strong>Get started</strong>」または「<strong>Use Tailscale</strong>」をクリック</p>
+      <p><span class="step-num">2</span>ログイン方法を選択(普段使っているアカウントが最も簡単):</p>
+      <ul style="margin-left:36px">
+        <li><strong>Google アカウント</strong>(おすすめ・最も簡単)</li>
+        <li><strong>Microsoft アカウント</strong></li>
+        <li><strong>Apple ID</strong></li>
+        <li><strong>GitHub アカウント</strong></li>
+        <li><strong>メールアドレス</strong>(自分でメール認証)</li>
+      </ul>
+      <p><span class="step-num">3</span>選んだサービスのログイン画面に飛ぶので、認証を完了</p>
+      <p><span class="step-num">4</span>Tailscaleの管理画面 <code>https://login.tailscale.com/admin</code> が表示されればOK</p>
+    </div>
+
+    <div class="alert alert-tip">
+      💡 同じアカウントで全デバイスにログインすることで、それらが同じプライベートネットワーク(「テイルネット」)に参加します。家族で1つのアカウントを共有してもいいですし、各自で別アカウントを作って後で招待することもできます。
+    </div>
+
+    <hr>
+
+    <h2 id="step2"><span class="step-tag">STEP 2</span>NAS(DS223j)にTailscaleをインストール</h2>
+
+    <p>DSMにブラウザでログインし、以下を実行します。</p>
+
+    <h3>パッケージのインストール</h3>
+    <div class="step">
+      <p><span class="step-num">1</span><strong>パッケージセンター</strong> を開く</p>
+      <p><span class="step-num">2</span>右上の検索欄に「<strong>Tailscale</strong>」と入力</p>
+      <p><span class="step-num">3</span>表示された Tailscale パッケージの「<strong>インストール</strong>」をクリック</p>
+      <p><span class="step-num">4</span>インストール完了後、「<strong>開く</strong>」をクリック</p>
+    </div>
+
+    <div class="alert alert-success">
+      ✓ Tailscale は Synology の公式パッケージセンターで公開されているので、DS223j(ARM 64bit)でも問題なくインストールできます。
+    </div>
+
+    <h3>NASをTailscaleネットワークに参加させる</h3>
+    <p>Tailscaleを開くと、初回起動時に以下の流れになります。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>「<strong>Sign in</strong>」または「<strong>Log in</strong>」ボタンが表示される</p>
+      <p><span class="step-num">2</span>ボタンをクリックすると、ブラウザが開いて Tailscale のログイン画面に飛ぶ</p>
+      <p><span class="step-num">3</span>ステップ1で作ったアカウントでログイン</p>
+      <p><span class="step-num">4</span>「<strong>Connect</strong>」または「<strong>Connect this device to your network</strong>」をクリック</p>
+      <p><span class="step-num">5</span>NASがネットワークに追加された旨のメッセージが表示される</p>
+      <p><span class="step-num">6</span>DSMの Tailscale 画面に戻ると、状態が「<strong>接続中(Connected)</strong>」になっている</p>
+    </div>
+
+    <div class="alert alert-info">
+      📌 これでNASがTailscaleネットワークに参加しました。NASのTailscale IPアドレス(<code>100.x.x.x</code> の形式)が表示されるので、メモしておきます(例: <code>100.64.1.20</code>)。
+    </div>
+
+    <h2 id="magicdns">🪄 MagicDNS 設定(おすすめ)</h2>
+
+    <p>IPアドレスの代わりに覚えやすい名前(例: <code>nas-ds223j</code>)でアクセスできるようにします。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span><a href="https://login.tailscale.com/admin" target="_blank">https://login.tailscale.com/admin</a> を開く</p>
+      <p><span class="step-num">2</span>左メニュー「<strong>DNS</strong>」をクリック</p>
+      <p><span class="step-num">3</span>「<strong>MagicDNS</strong>」セクションで「<strong>Enable</strong>」をクリック</p>
+      <p><span class="step-num">4</span>左メニュー「<strong>Machines</strong>」をクリックすると、NASのホスト名が確認・変更可能</p>
+    </div>
+
+    <p>これで以下のような短いホスト名でNASにアクセスできるようになります。</p>
+<pre><code>http://nas-ds223j:8080/</code></pre>
+
+    <hr>
+
+    <h2 id="step3"><span class="step-tag">STEP 3</span>スマホにTailscaleをインストール</h2>
+
+    <div class="device-grid">
+      <div class="device-card">
+        <div class="device-icon">🍎</div>
+        <h4>iPhone</h4>
+        <ol>
+          <li>App Store で「<strong>Tailscale</strong>」を検索してインストール</li>
+          <li>Tailscaleアプリを開く</li>
+          <li>「<strong>Sign in</strong>」をタップしてステップ1のアカウントでログイン</li>
+          <li>「VPN設定の追加」を許可するダイアログが出るので「<strong>許可</strong>」</li>
+          <li>上部のトグルをONにすると、Tailscaleに接続される</li>
+        </ol>
+      </div>
+      <div class="device-card">
+        <div class="device-icon">🤖</div>
+        <h4>Android</h4>
+        <ol>
+          <li>Google Play で「<strong>Tailscale</strong>」を検索してインストール</li>
+          <li>Tailscaleアプリを開く</li>
+          <li>「<strong>Sign in</strong>」をタップしてステップ1のアカウントでログイン</li>
+          <li>VPN接続の許可ダイアログが出るので「<strong>OK</strong>」</li>
+          <li>上部のトグルをONにすると、Tailscaleに接続される</li>
+        </ol>
+      </div>
+    </div>
+
+    <hr>
+
+    <h2 id="step4"><span class="step-tag">STEP 4</span>PCにTailscaleをインストール</h2>
+
+    <div class="device-grid">
+      <div class="device-card">
+        <div class="device-icon">🪟</div>
+        <h4>Windows</h4>
+        <ol>
+          <li><a href="https://tailscale.com/download/windows" target="_blank">tailscale.com/download/windows</a> から「<strong>Download Tailscale for Windows</strong>」をダウンロード</li>
+          <li>インストーラーを実行</li>
+          <li>インストール後、タスクトレイのTailscaleアイコンを右クリック → 「<strong>Log in...</strong>」</li>
+          <li>ブラウザが開くのでログイン</li>
+        </ol>
+      </div>
+      <div class="device-card">
+        <div class="device-icon">🍎</div>
+        <h4>Mac</h4>
+        <ol>
+          <li>App Store で「<strong>Tailscale</strong>」を検索してインストール</li>
+          <li>メニューバーのTailscaleアイコンをクリック → 「<strong>Log in...</strong>」</li>
+          <li>ブラウザが開くのでログイン</li>
+        </ol>
+      </div>
+    </div>
+
+    <hr>
+
+    <h2 id="step5"><span class="step-tag">STEP 5</span>動作確認(外出先からアクセス)</h2>
+
+    <p>スマホをLTE/5G(自宅Wi-Fi切断状態)にして、以下を試します。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>スマホのTailscaleアプリで接続がONになっていることを確認</p>
+      <p><span class="step-num">2</span>スマホのブラウザで以下のURLを開く:</p>
+    </div>
+
+<pre><code>http://nas-ds223j:8080/</code></pre>
+
+    <p>(<code>nas-ds223j</code> は Tailscale Admin画面の Machines で確認した NAS のホスト名に置き換え)</p>
+
+    <p>または、IPアドレス直指定:</p>
+<pre><code>http://100.64.1.20:8080/</code></pre>
+
+    <p>(<code>100.x.x.x</code> は実際のIPに置き換え)</p>
+
+    <div class="alert alert-success">
+      <strong>🎉 カンバンのログイン画面が表示されれば成功!</strong><br>
+      これで外出先からも自宅のカンバンが使えるようになりました。
+    </div>
+
+    <hr>
+
+    <h2 id="share">👥 家族・メンバー全員をTailscaleネットワークに招待</h2>
+
+    <p>5人で使いたい場合、メンバーそれぞれがTailscaleにログインする必要があります。以下の2通りから選べます。</p>
+
+    <h3>方法A: 全員に同じTailscaleアカウントを使ってもらう(シンプル)</h3>
+    <p>家族・小規模チームならこれで十分。あなたのGoogleアカウント等を共有するか、家族用の共通アカウントを作って全員が使う方式です。</p>
+    <table>
+      <tr><th>項目</th><th>内容</th></tr>
+      <tr><td>メリット</td><td>シンプル、設定が楽</td></tr>
+      <tr><td>デメリット</td><td>アカウントが共通(プライバシー面で気をつける)</td></tr>
+    </table>
+
+    <h3>方法B: 各自のTailscaleアカウントを作って「招待」する(おすすめ)</h3>
+    <p>各メンバーが個別にTailscaleアカウントを作り、あなたのテイルネットに招待します。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span><a href="https://login.tailscale.com/admin/users" target="_blank">https://login.tailscale.com/admin/users</a> を開く</p>
+      <p><span class="step-num">2</span>「<strong>Invite users</strong>」をクリック</p>
+      <p><span class="step-num">3</span>招待したい人のメールアドレスを入力して「Send invites」</p>
+      <p><span class="step-num">4</span>招待された人は、メールのリンクから自分のTailscaleアカウントを作って参加</p>
+      <p><span class="step-num">5</span>お互いのデバイスに通信できるようになる</p>
+    </div>
+
+    <table>
+      <tr><th>項目</th><th>内容</th></tr>
+      <tr><td>メリット</td><td>各自が自分のアカウントで管理、退会時の処理が楽</td></tr>
+      <tr><td>デメリット</td><td>一手間多い</td></tr>
+    </table>
+
+    <div class="alert alert-tip">
+      💡 <strong>Node sharing 機能</strong>を使うと、NASだけを家族と共有することもできます。設定はAdmin画面の Machines → 対象のNAS → Share で。
+    </div>
+
+    <hr>
+
+    <h2 id="extras">⚡ 便利な追加設定(やっておくと快適)</h2>
+
+    <h3>📱 スマホのホーム画面にショートカット</h3>
+    <p>カンバンURLにアクセスしたら、ホーム画面に追加でアプリのように使えます。</p>
+    <ul>
+      <li><strong>iPhone(Safari)</strong>: 共有ボタン → 「ホーム画面に追加」</li>
+      <li><strong>Android(Chrome)</strong>: メニュー → 「ホーム画面に追加」</li>
+    </ul>
+    <p>Tailscale接続がONになっていればいつでも開けるので、外出先用のアイコンとして便利です。</p>
+
+    <h3>🔄 Tailscaleの自動接続</h3>
+    <p>スマホアプリの設定で「<strong>Always-on VPN</strong>」のような自動接続オプションをONにすると、常時Tailscaleに繋がった状態になり、いちいち接続を意識する必要がなくなります(若干バッテリーを使うので好みで)。</p>
+
+    <h3>⚠️ Tailscale Funnel(上級者向け)</h3>
+    <div class="alert alert-warning">
+      もし「Tailscale未インストールの友人にも一時的に見せたい」という場合、Tailscale Funnel という機能で公開URLを生成することもできます。<br>
+      ただし、公開すると認証なしでアクセスされうるので、カンバンのログイン認証だけが頼りになります。<strong>基本はおすすめしません。</strong>
+    </div>
+
+    <hr>
+
+    <h2 id="troubleshoot">🛠️ よくあるトラブル</h2>
+
+    <h3>「nas-ds223j」が解決できない / 開かない</h3>
+    <ul>
+      <li>Tailscale接続がONになっているか確認(スマホアプリのトグル)</li>
+      <li>MagicDNSが有効になっているか確認(Admin画面)</li>
+      <li>いったんIPアドレス(<code>100.x.x.x</code>)で接続してみる</li>
+      <li>NAS側のTailscaleの状態が「接続中」になっているか確認</li>
+    </ul>
+
+    <h3>ページは開くけど遅い</h3>
+    <ul>
+      <li>Tailscaleは通常P2P直接接続ですが、ネットワーク条件によってはリレー経由になり遅くなることがあります</li>
+      <li>Admin画面の Machines で各デバイスの接続状態(Direct/Relay)が確認できます</li>
+    </ul>
+
+    <h3>NASのIPアドレスが変わる</h3>
+    <ul>
+      <li>TailscaleのIPアドレス(<code>100.x.x.x</code>)は基本固定です</li>
+      <li>万一変わった場合は、Admin画面で確認</li>
+    </ul>
+
+    <h3>外でログインを求められる(Tailscale認証)</h3>
+    <ul>
+      <li>Tailscaleの認証セッションは数ヶ月ごとに更新が必要な場合があります</li>
+      <li>Tailscaleアプリでログインし直せばOK</li>
+      <li><strong>Auth Key</strong>(認証キー)を使うと長期間自動接続も可能(上級)</li>
+    </ul>
+
+    <h3>NASのTailscaleが「Disconnected」と表示される</h3>
+    <ul>
+      <li>DSMのTailscaleパッケージを開いて、再度「Sign in」してください</li>
+      <li>NAS再起動後にTailscaleが起動しないことがあります。パッケージセンターで自動起動設定を確認</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="checklist">✅ 確認リスト</h2>
+    <p>設定がすべて完了したか確認するためのチェックリストです。</p>
+
+    <ul class="checklist">
+      <li>Tailscaleアカウントを作成した</li>
+      <li>NASにTailscaleをインストールしてログインした</li>
+      <li>NASのTailscale状態が「Connected」になっている</li>
+      <li>NASのTailscale IP(100.x.x.x)を確認した</li>
+      <li>MagicDNSを有効化した</li>
+      <li>スマホにTailscaleをインストールしてログインした</li>
+      <li>PCにTailscaleをインストールしてログインした(必要なら)</li>
+      <li>LTE/5G接続でカンバンにアクセスできることを確認した</li>
+      <li>スマホのホーム画面にカンバンのショートカットを追加した</li>
+      <li>家族・メンバーをTailscaleに招待した(必要なら)</li>
+    </ul>
+
+    <hr>
+
+    <p style="text-align:center;color:#95a5a6;font-size:12px;margin-top:32px">
+      🔐 Tailscale 設定手順書<br>
+      Kanvas v3.0 外部アクセス設定編
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>

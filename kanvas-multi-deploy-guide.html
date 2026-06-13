@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanvas 複数インスタンス設置ガイド（方式A）</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+  }
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+  /* ヒーロー */
+  .hero {
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(106,17,203,0.3);
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 28px; font-weight: 700; }
+  .hero .subtitle { margin: 0; font-size: 15px; opacity: 0.95; line-height: 1.6; }
+  .kanvas-mini-logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px 6px 6px; border-radius: 24px;
+    margin-bottom: 16px; user-select: none;
+  }
+  .kanvas-mini-logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 6px;
+    color: white; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .kanvas-mini-logo-text { font-size: 14px; font-weight: 700; color: white; letter-spacing: -0.2px; }
+
+  /* 目次 */
+  .toc {
+    position: sticky; top: 24px; align-self: start;
+    background: white; border-radius: 10px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px); overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #7f8c8d;
+    margin: 0 0 12px 0; font-weight: 600;
+  }
+  .toc ul { list-style: none; }
+  .toc a {
+    display: block; padding: 6px 8px; color: #5d6d7e;
+    text-decoration: none; font-size: 13px;
+    border-radius: 4px; transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover { background: #efeaf8; color: #6a11cb; border-left-color: #6a11cb; }
+
+  /* コンテンツ */
+  .content {
+    background: white; border-radius: 10px;
+    padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+  h2 {
+    font-size: 22px; color: #2c3e50;
+    margin-top: 40px; margin-bottom: 16px;
+    padding-bottom: 10px; border-bottom: 2px solid #6a11cb;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+  h3 {
+    font-size: 17px; color: #34495e;
+    margin-top: 24px; margin-bottom: 10px;
+    padding-left: 10px; border-left: 4px solid #6a11cb;
+    scroll-margin-top: 24px;
+  }
+  h4 {
+    font-size: 15px; color: #34495e;
+    margin-top: 18px; margin-bottom: 8px;
+  }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 5px 0; }
+  strong { color: #2c3e50; font-weight: 600; }
+  code {
+    background: #f0e9fc; color: #6a11cb;
+    padding: 2px 6px; border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9em; border: 1px solid #d6c4f0;
+  }
+  pre {
+    background: #2c3e50; color: #ecf0f1;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; margin: 14px 0;
+    font-size: 13px; line-height: 1.6;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+  hr { border: none; border-top: 1px solid #e1e8ed; margin: 32px 0; }
+
+  /* テーブル */
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 14px 0; font-size: 14px;
+  }
+  th, td { padding: 10px 14px; text-align: left; border: 1px solid #e1e8ed; }
+  th { background: #efeaf8; color: #2c3e50; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* アラート */
+  .alert {
+    padding: 12px 16px; border-radius: 6px;
+    margin: 14px 0; border-left: 4px solid;
+    font-size: 14px;
+  }
+  .alert-info    { background: #e3f2fd; border-color: #1976d2; color: #0d47a1; }
+  .alert-warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+  .alert-danger  { background: #fdecea; border-color: #c0392b; color: #c0392b; }
+  .alert-success { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
+
+  /* ステップカード */
+  .step-card {
+    display: flex; gap: 14px;
+    background: #faf7ff; border: 1px solid #d6c4f0;
+    border-radius: 8px; padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .step-card .num {
+    background: #6a11cb; color: white;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; flex-shrink: 0; margin-top: 2px;
+  }
+  .step-card .body { flex: 1; }
+  .step-card .body strong { display: block; margin-bottom: 6px; font-size: 15px; }
+
+  /* メリット・デメリットボックス */
+  .pros-cons {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; margin: 14px 0;
+  }
+  .pros, .cons {
+    border-radius: 8px; padding: 14px 18px;
+  }
+  .pros { background: #e8f5e9; border-left: 4px solid #2e7d32; }
+  .cons { background: #fdecea; border-left: 4px solid #c0392b; }
+  .pros h4, .cons h4 { margin-top: 0; }
+  .pros h4 { color: #1b5e20; }
+  .cons h4 { color: #c62828; }
+  .pros ul, .cons ul { padding-left: 20px; margin-bottom: 0; }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; padding: 0 12px; }
+    .toc { position: static; max-height: none; margin-bottom: 16px; }
+    .content { padding: 20px; }
+    .hero { padding: 32px 16px; }
+    .hero h1 { font-size: 22px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; }
+    .pros-cons { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: white; }
+    .toc { display: none; }
+    .page { display: block; padding: 0; }
+    .hero { background: #6a11cb !important; -webkit-print-color-adjust: exact; }
+    .content { box-shadow: none; border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-mini-logo">
+    <div class="kanvas-mini-logo-icon">K</div>
+    <div class="kanvas-mini-logo-text">Kanvas</div>
+  </div>
+  <h1>📂 複数インスタンス設置ガイド（方式A）</h1>
+  <p class="subtitle">
+    Kanvas を複数フォルダに展開して、領域ごとに完全に独立した運用を実現します<br>
+    家族用・仕事用・お試し用など、用途別に作成可能
+  </p>
+</div>
+
+<div class="page">
+  <aside class="toc">
+    <h3>📑 目次</h3>
+    <ul>
+      <li><a href="#overview">🎯 概要</a></li>
+      <li><a href="#pros-cons">⚖️ メリット・デメリット</a></li>
+      <li><a href="#suitable">✅ 適しているケース</a></li>
+      <li><a href="#steps">🛠️ 設置手順</a></li>
+      <li><a href="#fileset">📦 ファイル構成の選択肢</a></li>
+      <li><a href="#cron">⏰ cron 設定</a></li>
+      <li><a href="#notes">⚠️ 運用上の注意</a></li>
+      <li><a href="#update">🔄 アップデート手順</a></li>
+      <li><a href="#tips">💡 楽にする工夫</a></li>
+      <li><a href="#maintenance">🔧 メンテナンスモード</a></li>
+      <li><a href="#migration">🚀 方式B への移行</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <h2 id="overview">🎯 概要</h2>
+    <p>「方式A」とは、Kanvas を <strong>サーバ上の複数フォルダに展開</strong>することで、各管理者の領域を完全に分離する運用方法です。</p>
+
+    <h3>イメージ</h3>
+    <pre><code>サーバ（Xserver）:
+/public_html/
+├── kanvas/          ← メイン（既存）   https://motonet-sys.net/kanvas/
+├── kanvas-family/   ← 家族用          https://motonet-sys.net/kanvas-family/
+├── kanvas-work/     ← 仕事用          https://motonet-sys.net/kanvas-work/
+└── kanvas-test/     ← お試し用        https://motonet-sys.net/kanvas-test/</code></pre>
+
+    <p>それぞれのフォルダは <strong>完全に独立</strong> しており、データ・ユーザー・ボード・設定が一切交わりません。</p>
+
+    <div class="alert alert-info">
+      💡 各フォルダはまったく独立した Kanvas として動作します。管理者・ユーザー・タスク・添付ファイル・メール設定・2FA 設定など、すべてが別物です。
+    </div>
+
+    <hr>
+
+    <h2 id="pros-cons">⚖️ メリット・デメリット</h2>
+
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>✅ メリット</h4>
+        <ul>
+          <li>コード変更ゼロ・今すぐ可能</li>
+          <li>完全なデータ分離（事故やトラブルが他に波及しない）</li>
+          <li>各領域で独自のメール設定・cron 設定が可能</li>
+          <li>削除・追加が簡単（フォルダ単位）</li>
+          <li>バックアップも自然に分かれる</li>
+          <li>セキュリティ的にもシンプルで分かりやすい</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>❌ デメリット</h4>
+        <ul>
+          <li>アップデート時、全フォルダに同じ作業が必要</li>
+          <li>cron も各フォルダで個別に設定が必要</li>
+          <li>URL がフォルダごとに変わる（ブックマーク別）</li>
+          <li>ディスク容量はフォルダ数だけ消費</li>
+          <li>全体の状況を一覧する仕組みがない</li>
+          <li>多くなると（10以上）管理が破綻する</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <h2 id="suitable">✅ 適しているケース</h2>
+
+    <table>
+      <thead><tr><th>ケース</th><th>方式A</th></tr></thead>
+      <tbody>
+        <tr><td>家族用と仕事用を分けたい（個人利用）</td><td>👍 ベストマッチ</td></tr>
+        <tr><td>2〜3社にお試しで使ってもらう</td><td>👍 OK</td></tr>
+        <tr><td>本番運用と試験運用を分けたい</td><td>👍 OK</td></tr>
+        <tr><td>5社以上に提供する（B2B本格運用）</td><td>👎 方式B 推奨</td></tr>
+        <tr><td>同じユーザーが複数領域に所属する</td><td>👎 方式B 必要</td></tr>
+        <tr><td>中央管理画面が欲しい</td><td>👎 方式B 必要</td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <h2 id="steps">🛠️ 設置手順</h2>
+
+    <p>新しい Kanvas インスタンスを1つ追加する手順です。例として「家族用」を <code>kanvas-family/</code> という名前で作成します。</p>
+
+    <div class="step-card">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>サーバに新しいフォルダを作成</strong>
+        <ol>
+          <li>Xserver サーバーパネルにログイン（ログイン状態を必ず確認！）</li>
+          <li>「ファイル管理（WebFTP）」を開く</li>
+          <li><code>motonet-sys.net/public_html/</code> に移動</li>
+          <li>「新規フォルダ作成」→ 名前を <code>kanvas-family</code> に</li>
+        </ol>
+        <p style="font-size:13px;color:#666;margin-top:8px">
+          📌 フォルダ名のルール：英数字・ハイフン・アンダースコアのみ。スペース・日本語不可。<br>
+          例：<code>kanvas-family</code>, <code>kanvas-work</code>, <code>kanvas-test</code>, <code>kanvas-companyA</code>
+        </p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Kanvas ファイル一式をアップロード</strong>
+        <p>ローカルのバックアップフォルダ（例：<code>C:\Users\lynx\Documents\Kanvas-backup-2026-05-27\</code>）から、以下のファイルを新フォルダにアップロード：</p>
+        <table>
+          <thead><tr><th>ファイル</th><th>必須</th><th>備考</th></tr></thead>
+          <tbody>
+            <tr><td><strong>すべての <code>.php</code> ファイル</strong></td><td>✅ 必須</td><td>index, api, users, boards, columns, backup, backup-cli, setup, lib-2fa, mail-import*, etc.</td></tr>
+            <tr><td><code>favicon.svg</code></td><td>✅ 必須</td><td>ファビコン</td></tr>
+            <tr><td><code>.htaccess</code></td><td>✅ 必須</td><td>セキュリティ設定</td></tr>
+            <tr><td><strong>マニュアル類</strong>（<code>manual-user.html</code>等）</td><td>推奨</td><td>マニュアルリンクが効くようにする</td></tr>
+            <tr><td><code>data/</code> フォルダ</td><td>❌ 不要</td><td>初回アクセスで自動生成</td></tr>
+            <tr><td><code>backups/</code> フォルダ</td><td>❌ 不要</td><td>過去のバックアップは引き継ぎ不要</td></tr>
+            <tr><td><code>mail-import-config.json</code></td><td>❌ 不要</td><td>新環境で個別に設定</td></tr>
+            <tr><td><code>mail-import.log</code></td><td>❌ 不要</td><td>ログは新しく作られる</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning">⚠️ 既存環境の <code>data/</code> をコピーすると、既存のユーザー・ボードまで引き継いでしまいます。新環境は<strong>まっさらな状態</strong>から始めるのが原則です。</div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>初回セットアップ</strong>
+        <ol>
+          <li>ブラウザで新しい URL を開く：<br>
+              <code>https://motonet-sys.net/kanvas-family/</code></li>
+          <li>自動で <code>setup.php</code>（初期セットアップ画面）が開く</li>
+          <li>新管理者の <strong>ID・表示名・パスワード</strong> を入力</li>
+          <li>「セットアップ完了」→ ログイン画面へ</li>
+          <li>新管理者でログイン → 完了！</li>
+        </ol>
+        <div class="alert alert-info">💡 ここで作る管理者は、既存の <code>kanvas/</code> 側の管理者とは <strong>別人</strong> として扱われます。同じID・パスワードでも構いません。</div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>初期設定（任意）</strong>
+        <ul>
+          <li>カラム管理（未着手/進行中/完了 のカスタマイズ）</li>
+          <li>追加のユーザーを「⚙️ ユーザー管理」から登録</li>
+          <li>新しいボードを作成</li>
+          <li>必要に応じて 2FA 有効化</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr>
+
+    <h2 id="fileset">📦 ファイル構成の選択肢</h2>
+    <p>新インスタンスごとに、使用する機能を絞ることで配置するファイルを減らせます。「メール取り込みは使わない」「自動バックアップは使わない」といった用途別の最小構成を以下に示します。</p>
+
+    <h3>パターン1：フル構成（全機能搭載）</h3>
+    <p>全機能を使う標準構成。<a href="#steps">設置手順</a>のとおりにアップロードした場合がこれにあたります。</p>
+    <table>
+      <thead><tr><th>ファイル</th><th>役割</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.php</code></td><td>メイン画面・ログイン</td></tr>
+        <tr><td><code>api.php</code></td><td>バックエンドAPI</td></tr>
+        <tr><td><code>users.php</code></td><td>ユーザー管理・マイ設定</td></tr>
+        <tr><td><code>boards.php</code></td><td>ボード管理</td></tr>
+        <tr><td><code>columns.php</code></td><td>カラム管理</td></tr>
+        <tr><td><code>setup.php</code></td><td>初期セットアップ</td></tr>
+        <tr><td><code>backup.php</code></td><td>バックアップ画面</td></tr>
+        <tr><td><code>backup-cli.php</code></td><td>自動バックアップスクリプト</td></tr>
+        <tr><td><code>lib-2fa.php</code></td><td>2段階認証ライブラリ</td></tr>
+        <tr><td><code>mail-import.php</code></td><td>メール取り込みスクリプト</td></tr>
+        <tr><td><code>mail-import-settings.php</code></td><td>メール設定画面</td></tr>
+        <tr><td><code>favicon.svg</code></td><td>ブラウザタブ用アイコン</td></tr>
+        <tr><td><code>.htaccess</code></td><td>セキュリティ設定</td></tr>
+        <tr><td><code>manual-user.html</code></td><td>一般ユーザー操作マニュアル</td></tr>
+        <tr><td><code>manual-admin.html</code></td><td>管理者操作マニュアル</td></tr>
+      </tbody>
+    </table>
+
+    <h3>パターン2：メール取り込み不要の場合</h3>
+    <p>受信メールをタスクに自動登録する機能を使わないなら、メール関連ファイルは不要です。</p>
+    <div class="alert alert-info">
+      💡 <strong>削除するファイル：</strong>
+      <ul style="margin:6px 0 0 20px">
+        <li><code>mail-import.php</code></li>
+        <li><code>mail-import-settings.php</code></li>
+      </ul>
+    </div>
+    <p><strong>注意点：</strong></p>
+    <ul>
+      <li>ハンバーガーメニューの「📧 メール着信チェック」「📧 メール設定」は表示されたままになります</li>
+      <li>クリックすると 404 エラーが表示されます（動作には影響なし）</li>
+      <li>気になる場合は <code>index.php</code> のメニュー部分から該当リンクを削除可能</li>
+      <li>cron 設定（メール取り込み用）も不要です</li>
+    </ul>
+
+    <h3>パターン3：自動バックアップ不要の場合</h3>
+    <p>cron での定期バックアップを使わず、必要時に手動でバックアップする運用なら不要です。</p>
+    <div class="alert alert-info">
+      💡 <strong>削除するファイル：</strong>
+      <ul style="margin:6px 0 0 20px">
+        <li><code>backup-cli.php</code></li>
+      </ul>
+    </div>
+    <p><strong>注意点：</strong></p>
+    <ul>
+      <li><code>backup.php</code>（手動バックアップ画面）は残るため、必要な時にバックアップは作成可能</li>
+      <li>「🤖 自動バックアップ (cron)」セクションの「▶️ 今すぐテスト実行」ボタンを押すと「backup-cli.php が見つかりません」と表示される</li>
+      <li>自動バックアップ機能を使う予定が出てきたら、後から <code>backup-cli.php</code> をアップロードするだけで有効化可能</li>
+      <li>cron 設定（自動バックアップ用）も不要です</li>
+    </ul>
+
+    <h3>パターン4：両方とも不要（最小構成）</h3>
+    <p>メール取り込みも自動バックアップも使わない、純粋なタスク管理だけで運用する場合の最小構成：</p>
+    <div class="alert alert-info">
+      💡 <strong>削除するファイル（合計3つ）：</strong>
+      <ul style="margin:6px 0 0 20px">
+        <li><code>mail-import.php</code></li>
+        <li><code>mail-import-settings.php</code></li>
+        <li><code>backup-cli.php</code></li>
+      </ul>
+    </div>
+    <p>残るファイル（12個）でも、以下の機能はすべて使えます：</p>
+    <ul>
+      <li>✅ ログイン・ユーザー管理・2段階認証</li>
+      <li>✅ 複数ボード・カラムカスタマイズ</li>
+      <li>✅ タスク管理（添付ファイル含む）</li>
+      <li>✅ 手動バックアップ（PCダウンロード・サーバ保存）</li>
+    </ul>
+
+    <h3>パターン早見表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>機能</th>
+          <th>パターン1<br>フル</th>
+          <th>パターン2<br>メール無し</th>
+          <th>パターン3<br>自動BU無し</th>
+          <th>パターン4<br>最小</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>ボード・タスク管理</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        <tr><td>ユーザー管理・2FA</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        <tr><td>手動バックアップ</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        <tr><td>メール取り込み</td><td>✅</td><td>❌</td><td>✅</td><td>❌</td></tr>
+        <tr><td>自動バックアップ (cron)</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+        <tr><td>ファイル数</td><td>15</td><td>13</td><td>14</td><td>12</td></tr>
+        <tr><td>cron 必要数</td><td>2</td><td>1</td><td>1</td><td>0</td></tr>
+      </tbody>
+    </table>
+
+    <div class="alert alert-success">
+      💡 <strong>後から機能を追加できます。</strong>例えば「最初は最小構成で始めて、後で自動バックアップが必要になったら <code>backup-cli.php</code> をアップロードする」といった運用も可能です。設定ファイルは初回起動時に自動生成されます。
+    </div>
+
+    <hr>
+
+    <h2 id="cron">⏰ cron 設定（メール取り込み・自動バックアップ）</h2>
+
+    <p>メール取り込みや自動バックアップを使う場合、<strong>cron も各インスタンスで別々に登録</strong>する必要があります。</p>
+
+    <h3>cron 登録例</h3>
+    <table>
+      <thead><tr><th>機能</th><th>既存 <code>kanvas/</code></th><th>新規 <code>kanvas-family/</code></th></tr></thead>
+      <tbody>
+        <tr>
+          <td>メール取り込み（5分ごと）</td>
+          <td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanvas/mail-import.php</code></td>
+          <td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanvas-family/mail-import.php</code></td>
+        </tr>
+        <tr>
+          <td>自動バックアップ（毎日3時）</td>
+          <td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanvas/backup-cli.php</code></td>
+          <td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanvas-family/backup-cli.php</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="alert alert-info">
+      💡 各インスタンスの管理画面「💾 バックアップ」→「📅 cron設定方法」を開くと、そのインスタンス用の正確なコマンドが自動的に表示されます。コピペでOK。
+    </div>
+
+    <hr>
+
+    <h2 id="notes">⚠️ 運用上の注意</h2>
+
+    <h3>データ・セッションは完全に独立</h3>
+    <ul>
+      <li><code>kanvas/</code> でログインしたユーザーは <code>kanvas-family/</code> にはログインできません</li>
+      <li>セッション Cookie はパスごとに分かれます（同時にログイン可能）</li>
+      <li>同じブラウザで両方の Kanvas を別タブで使えます</li>
+    </ul>
+
+    <h3>個別の設定が必要</h3>
+    <ul>
+      <li>メール取り込み設定（IMAP接続情報）は各インスタンスで個別</li>
+      <li>自動バックアップ設定も個別</li>
+      <li>2FA も各ユーザー個別（同じスマホアプリで複数アカウント管理可能）</li>
+      <li>cron もそれぞれ別登録</li>
+    </ul>
+
+    <h3>容量管理</h3>
+    <p>Xserver の容量は全インスタンス合計で消費されます。添付ファイルが多い場合は注意。</p>
+
+    <h3>各インスタンスのバックアップは別々</h3>
+    <p>「💾 バックアップ」を実行しても、そのインスタンスのデータのみが対象です。<strong>他のインスタンスのデータは含まれません</strong>。</p>
+
+    <hr>
+
+    <h2 id="update">🔄 アップデート手順</h2>
+
+    <p>機能追加やバグ修正があったとき：</p>
+
+    <ol>
+      <li>修正したファイルを準備（例：<code>index.php</code>, <code>api.php</code>）</li>
+      <li><strong>すべてのインスタンスフォルダに同じファイルをアップロード</strong>
+        <ul>
+          <li><code>kanvas/</code> ← アップロード</li>
+          <li><code>kanvas-family/</code> ← アップロード</li>
+          <li><code>kanvas-work/</code> ← アップロード</li>
+        </ul>
+      </li>
+      <li>必要に応じて OPcache クリア</li>
+    </ol>
+
+    <div class="alert alert-danger">
+      ⚠️ <strong>更新漏れに注意：</strong> 1つのフォルダだけ更新すると、そのインスタンスだけ古いバージョンになり、挙動が異なってきます。チェックリストを作る・自動化スクリプトを使うなど、漏れ防止策を講じましょう。
+    </div>
+
+    <hr>
+
+    <h2 id="tips">💡 楽にする工夫</h2>
+
+    <h3>マスターフォルダ運用</h3>
+    <p>ローカルに「マスター」フォルダを1つ用意して、編集はそこだけで行い、全インスタンスに配布します：</p>
+    <pre><code>C:\Users\lynx\Documents\Kanvas-master\   ← ここを編集
+
+  ↓ 同じファイルをアップロード
+
+サーバ：kanvas/
+サーバ：kanvas-family/
+サーバ：kanvas-work/</code></pre>
+
+    <h3>更新チェックリスト</h3>
+    <p>毎回手動アップロードがミスの元なので、テキストファイルにインスタンス一覧を書いておくと安心：</p>
+    <pre><code>＝ 更新作業 2026-05-28 ＝
+□ kanvas/         （メイン）
+□ kanvas-family/  （家族用）
+□ kanvas-work/    （仕事用）
+□ kanvas-test/    （実験用）</code></pre>
+
+    <h3>定期的な動作確認</h3>
+    <ul>
+      <li>更新後は各インスタンスにログインして動作確認</li>
+      <li>少なくとも「ログイン・ボード表示・タスク追加」だけはチェック</li>
+      <li>2FA を有効にしていれば、それのログインも忘れずに</li>
+    </ul>
+
+    <h3>サブドメインで分ける選択肢</h3>
+    <p>URLをスッキリしたい場合、Xserver のサブドメイン機能で：</p>
+    <ul>
+      <li><code>kanvas.motonet-sys.net</code> ← メイン</li>
+      <li><code>family.motonet-sys.net</code> ← 家族用</li>
+      <li><code>work.motonet-sys.net</code> ← 仕事用</li>
+    </ul>
+    <p>設定の手間は増えますが、見た目がプロっぽくなります。<a href="xserver-subdomain-setup.html">Xserver サブドメイン設定手順</a> を参照。</p>
+
+    <hr>
+
+    <h2 id="maintenance">🔧 メンテナンスモード（手動バックアップの一時停止）</h2>
+    <p><code>backup.php</code> には「メンテナンスモード」のスイッチがあり、<strong>手動バックアップ機能を一時的に停止</strong>できます。</p>
+
+    <h3>使用シーン</h3>
+    <ul>
+      <li>大きなデータ移行・整理中で、中途半端なバックアップが取られるのを防ぎたいとき</li>
+      <li><code>backups/</code> フォルダの容量整理中</li>
+      <li>一時的に管理者の操作を制限したいとき</li>
+      <li>ユーザーに「メンテナンス中です」と明示的に伝えたいとき</li>
+    </ul>
+
+    <h3>切り替え方法</h3>
+    <p><code>backup.php</code> 冒頭の以下の定数を編集します：</p>
+    <pre><code>// メンテナンスモード OFF（通常運用）
+const BACKUP_MAINTENANCE_MODE = false;
+
+// メンテナンスモード ON（バックアップ機能を一時停止）
+const BACKUP_MAINTENANCE_MODE = true;</code></pre>
+    <p>編集後にサーバへ <code>backup.php</code> をアップロードすれば、即座に反映されます。</p>
+
+    <h3>メンテナンスモード時の動作</h3>
+
+    <h4>影響を受ける機能（停止）</h4>
+    <ul>
+      <li>❌ PCへのバックアップダウンロード</li>
+      <li>❌ サーバーへのバックアップ保存</li>
+      <li>❌ 保存済みバックアップの削除</li>
+      <li>❌ 自動バックアップ設定の変更</li>
+      <li>❌ POST処理（バックアップ実行・削除等）すべてブロック</li>
+    </ul>
+
+    <h4>影響を受けない機能（通常通り動作）</h4>
+    <ul>
+      <li>✅ <strong>cron による自動バックアップ</strong>（<code>backup-cli.php</code> は別ファイルなので影響なし）</li>
+      <li>✅ Kanvas のすべての他機能（ログイン・タスク操作・メール取り込み・2FA など）</li>
+    </ul>
+
+    <h3>画面表示</h3>
+    <p>メンテナンスモード時に「💾 バックアップ」を開くと、専用のメンテナンス画面が表示されます：</p>
+    <ul>
+      <li>🔧 アイコン＋「バックアップ機能はメンテナンス中です」メッセージ</li>
+      <li>影響を受ける機能・受けない機能の一覧</li>
+      <li>「← ボードに戻る」ボタン</li>
+      <li>HTTPステータス: 503 (Service Unavailable)</li>
+    </ul>
+
+    <div class="alert alert-success">
+      💡 <strong>cron 自動バックアップは継続します。</strong> メンテナンスモードは「手動操作」のみを停止する仕組みなので、データ保護のための定期バックアップは止まりません。
+    </div>
+
+    <div class="alert alert-info">
+      💡 <strong>インスタンスごとに個別設定です。</strong>方式A の各インスタンスは独立して動作するため、ある会社のインスタンスだけメンテナンスモードにする、といった使い方も可能です。
+    </div>
+
+    <hr>
+
+    <h2 id="migration">🚀 将来、方式B（マルチテナント）に移行する場合</h2>
+
+    <p>運用が拡大して「数社以上に提供する」「中央管理したい」となったら、方式B への移行を検討します。</p>
+
+    <h3>移行ステップ（概要）</h3>
+    <ol>
+      <li>方式B のマルチテナント版 Kanvas を新しいフォルダで構築</li>
+      <li>各方式A インスタンスのデータをエクスポート（バックアップZIP）</li>
+      <li>方式B 側にテナントとしてインポート（移行スクリプトを作成）</li>
+      <li>動作確認後、URL を切り替え</li>
+      <li>旧方式A フォルダを保管（数か月後に削除）</li>
+    </ol>
+
+    <div class="alert alert-success">
+      💡 今 方式A で作ったデータは、ZIP形式のバックアップとして<strong>そのまま方式B に取り込み可能</strong>です。データが無駄になることはありません。
+    </div>
+
+    <hr>
+
+    <p style="text-align:center;color:#95a5a6;font-size:12px;margin-top:32px">
+      📋 Kanvas - 複数インスタンス設置ガイド（方式A）
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>

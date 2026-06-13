@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メール→タスク自動登録 セットアップガイド - Kanvas</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin: 0; padding: 0;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+
+  /* ヒーロー */
+  .hero {
+    background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(21,101,192,0.3);
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 30px; font-weight: 700; }
+  .hero .subtitle { margin: 0; font-size: 15px; opacity: 0.95; line-height: 1.6; }
+  .hero .badges {
+    display: inline-flex; gap: 8px; margin-top: 16px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .hero .badge {
+    background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* 目次 */
+  .toc {
+    position: sticky; top: 24px; align-self: start;
+    background: white; border-radius: 10px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px); overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #7f8c8d; margin: 0 0 12px 0; font-weight: 600;
+  }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc li.section { margin-top: 10px; }
+  .toc a {
+    display: block; padding: 5px 8px; color: #5d6d7e;
+    text-decoration: none; font-size: 13px; border-radius: 4px;
+    border-left: 3px solid transparent; transition: all 0.15s;
+  }
+  .toc a:hover { background: #e3f2fd; color: #1565c0; border-left-color: #1565c0; }
+  .toc .toc-note {
+    margin-top: 16px; padding: 10px; background: #e3f2fd;
+    border-radius: 6px; font-size: 11px; color: #0d47a1; text-align: center;
+  }
+
+  /* コンテンツ */
+  .content {
+    background: white; border-radius: 10px; padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+
+  h2 {
+    font-size: 22px; color: #2c3e50; margin-top: 40px; margin-bottom: 16px;
+    padding-bottom: 10px; border-bottom: 2px solid #1565c0;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+  h2 .step-num {
+    display: inline-block; background: #1565c0; color: white;
+    padding: 3px 11px; border-radius: 20px; font-size: 13px;
+    margin-right: 10px; font-weight: 600; vertical-align: middle;
+  }
+  h3 {
+    font-size: 17px; color: #34495e; margin-top: 28px; margin-bottom: 12px;
+    padding-left: 10px; border-left: 4px solid #1565c0; scroll-margin-top: 24px;
+  }
+  h4 { font-size: 15px; color: #34495e; margin-top: 20px; margin-bottom: 8px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+  strong { color: #2c3e50; font-weight: 600; }
+
+  /* コード */
+  code {
+    background: #f0f4ff; color: #1a237e;
+    padding: 2px 6px; border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9em; border: 1px solid #c5cae9;
+  }
+  pre {
+    background: #1e2a3a; color: #e8eaf0;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; margin: 14px 0;
+    font-size: 13px; line-height: 1.6;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+  .comment { color: #78909c; }
+  .key     { color: #80cbc4; }
+  .val     { color: #a5d6a7; }
+  .str     { color: #ffcc80; }
+
+  /* アラート */
+  .alert { padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 14px; border-left: 4px solid; }
+  .alert-info    { background: #e3f2fd; border-color: #1565c0; color: #0d47a1; }
+  .alert-warning { background: #fff8e1; border-color: #f9a825; color: #6d4c00; }
+  .alert-danger  { background: #fce4ec; border-color: #c62828; color: #b71c1c; }
+  .alert-success { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
+
+  /* テーブル */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th { background: #e3f2fd; color: #1565c0; padding: 10px 12px; text-align: left; font-weight: 600; }
+  td { padding: 10px 12px; border-bottom: 1px solid #e8ecf0; }
+  tr:last-child td { border-bottom: none; }
+
+  /* ステップカード */
+  .step-card {
+    background: #f8f9ff; border: 1px solid #c5cae9;
+    border-radius: 8px; padding: 16px 20px; margin: 12px 0;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .step-card .num {
+    background: #1565c0; color: white; width: 30px; height: 30px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0; margin-top: 2px;
+  }
+  .step-card .body { flex: 1; }
+  .step-card .body strong { display: block; margin-bottom: 4px; font-size: 15px; }
+
+  /* フロー図 */
+  .flow {
+    display: flex; align-items: center; gap: 0;
+    flex-wrap: wrap; margin: 20px 0; justify-content: center;
+  }
+  .flow-box {
+    background: #e3f2fd; border: 2px solid #1565c0;
+    border-radius: 8px; padding: 10px 16px;
+    text-align: center; font-size: 13px; font-weight: 600; color: #0d47a1;
+    min-width: 110px;
+  }
+  .flow-arrow {
+    color: #1565c0; font-size: 22px; padding: 0 6px; font-weight: 700;
+  }
+
+  /* チェックリスト */
+  .checklist { list-style: none; padding: 0; margin: 10px 0; }
+  .checklist li { padding: 6px 0 6px 28px; position: relative; }
+  .checklist li::before {
+    content: '☐'; position: absolute; left: 0;
+    color: #1565c0; font-size: 16px;
+  }
+
+  /* ファイルカード */
+  .file-card {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: #f8f9ff; border: 1px solid #c5cae9;
+    border-radius: 6px; padding: 12px 16px; margin: 8px 0;
+  }
+  .file-card .icon { font-size: 24px; flex-shrink: 0; }
+  .file-card .name { font-family: monospace; font-weight: 600; color: #1a237e; font-size: 14px; }
+  .file-card .desc { font-size: 13px; color: #666; margin-top: 2px; }
+
+  @media (max-width: 768px) {
+    .page { grid-template-columns: 1fr; }
+    .toc { position: static; max-height: none; }
+    .content { padding: 20px; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+
+  /* Kanvas ミニロゴ（ヘッダーバッジ） */
+  .kanvas-mini-logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px 6px 6px; border-radius: 24px;
+    margin-bottom: 16px; user-select: none;
+  }
+  .kanvas-mini-logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 6px;
+    color: white; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .kanvas-mini-logo-text {
+    font-size: 14px; font-weight: 700; color: white;
+    letter-spacing: -0.2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-mini-logo">
+    <div class="kanvas-mini-logo-icon">K</div>
+    <div class="kanvas-mini-logo-text">Kanvas</div>
+  </div>  <h1>📧 メール → タスク 自動登録</h1>
+  <p class="subtitle">
+    指定したメールアドレスに届いたメールを、自動でKanvasのタスクに変換します
+  </p>
+  <div class="badges">
+    <span class="badge">IMAP / POP3 対応</span>
+    <span class="badge">Xserver クーロン</span>
+    <span class="badge">送信元アドレス制限</span>
+    <span class="badge">担当者自動マッピング</span>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- 目次 -->
+  <nav class="toc">
+    <h3>目次</h3>
+    <ul>
+      <li><a href="#overview">📌 概要・仕組み</a></li>
+      <li><a href="#files">📁 ファイル構成</a></li>
+      <li class="section"><a href="#step1"><span style="color:#1565c0">Step 1</span> メールアドレス作成</a></li>
+      <li><a href="#step2"><span style="color:#1565c0">Step 2</span> IDを確認する</a></li>
+      <li><a href="#step3"><span style="color:#1565c0">Step 3</span> 設定ファイルを編集</a></li>
+      <li><a href="#step4"><span style="color:#1565c0">Step 4</span> ファイルをアップロード</a></li>
+      <li><a href="#step5"><span style="color:#1565c0">Step 5</span> クーロンを設定</a></li>
+      <li><a href="#step6"><span style="color:#1565c0">Step 6</span> 動作確認</a></li>
+      <li><a href="#protocol">IMAP vs POP3</a></li>
+      <li><a href="#task-content">タスクの内容</a></li>
+      <li><a href="#trouble">トラブルシューティング</a></li>
+    </ul>
+    <div class="toc-note">所要時間の目安<br>⏱ 約 20〜30 分</div>
+  </nav>
+
+  <!-- 本文 -->
+  <main class="content">
+
+    <!-- 概要 -->
+    <h2 id="overview">📌 概要・仕組み</h2>
+    <p>
+      受信専用のメールアドレスを用意し、そこに届いたメールを定期的にチェックして
+      Kanvasのタスクとして自動登録します。
+    </p>
+
+    <div class="flow">
+      <div class="flow-box">📧<br>メール受信</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">⏱<br>クーロン<br>（15分ごと）</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">🔍<br>mail-import.php<br>メール取得</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">✅<br>タスク登録<br>（JSON保存）</div>
+    </div>
+
+    <table>
+      <thead><tr><th>メールの項目</th><th>タスクの項目</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr><td>件名</td><td>タイトル</td><td>最大100文字</td></tr>
+        <tr><td>本文</td><td>説明</td><td>最大約950文字＋メタ情報</td></tr>
+        <tr><td>送信者</td><td>担当者</td><td>設定ファイルのマッピングによる</td></tr>
+        <tr><td>受信日時・送信者</td><td>説明欄末尾に記録</td><td>📧 送信者 / 📅 受信日時</td></tr>
+      </tbody>
+    </table>
+
+    <div class="alert alert-info">
+      💡 処理済みのメール: IMAP は「既読」にします。POP3 はサーバーから削除します。
+    </div>
+
+    <!-- ファイル構成 -->
+    <h2 id="files">📁 ファイル構成</h2>
+    <p>アプリのフォルダに以下のファイルを追加します。</p>
+
+    <div class="file-card">
+      <div class="icon">⚙️</div>
+      <div>
+        <div class="name">mail-import-config.php</div>
+        <div class="desc">接続情報・登録先・許可アドレスなどの設定ファイル。<strong>Web からアクセス不可</strong>（.htaccess で保護済み）</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <div class="icon">🤖</div>
+      <div>
+        <div class="name">mail-import.php</div>
+        <div class="desc">クーロンから実行するメインスクリプト。直接ブラウザからアクセスする必要はありません。</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <div class="icon">📄</div>
+      <div>
+        <div class="name">mail-import.log</div>
+        <div class="desc">実行ログ（スクリプト実行時に自動生成）。Web からアクセス不可（.htaccess で保護済み）</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <div class="icon">🔒</div>
+      <div>
+        <div class="name">.htaccess</div>
+        <div class="desc">設定ファイル・ログへのWebアクセスを禁止する記述を追加済み。既存の .htaccess を置き換えてください。</div>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <h2 id="step1"><span class="step-num">Step 1</span> Xserver でメールアドレスを作成する</h2>
+    <p>タスク登録専用のメールアドレスを新しく作成します。既存のメールボックスは使わないでください。</p>
+
+    <div class="alert alert-warning">
+      ⚠️ 既存のメールボックスを設定すると、受信済みのメールがすべてタスクに変換されてしまいます。
+      必ず<strong>専用の新規アドレス</strong>を作成してください。
+    </div>
+
+    <div class="step-card">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>Xserver サーバーパネルにログイン</strong>
+        <a href="https://www.xserver.ne.jp/login_server.php" target="_blank">https://www.xserver.ne.jp/login_server.php</a>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>「メールアカウント設定」を開く</strong>
+        メールアカウント設定 → 対象ドメインを選択
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>「メールアカウント追加」タブでアドレスを作成</strong>
+        例: <code>kanban@yourdomain.com</code><br>
+        パスワードをメモしておいてください（設定ファイルで使います）
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>IMAP ホスト名を確認する</strong>
+        「メールアカウント設定」のメールソフト設定欄に記載されています。<br>
+        例: <code>sv12345.xserver.jp</code>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <h2 id="step2"><span class="step-num">Step 2</span> ボードID・カラムIDを確認する</h2>
+    <p>タスクの登録先となるボードとカラムの ID を確認します。</p>
+
+    <h3>ボードIDの確認</h3>
+    <p>サーバー上の <code>data/boards.json</code> をテキストエディタで開きます。</p>
+    <pre><code>{
+  <span class="str">"board_a1b2c3d4"</span>: {          <span class="comment">&lt;-- これがボードID</span>
+    <span class="key">"name"</span>: <span class="str">"仕事用"</span>,
+    ...
+  }
+}</code></pre>
+
+    <h3>カラムIDの確認</h3>
+    <p><code>data/columns-{ボードID}.json</code> を開きます。例: <code>data/columns-board_a1b2c3d4.json</code></p>
+    <pre><code>[
+  { <span class="key">"id"</span>: <span class="str">"col_x1y2z3"</span>, <span class="key">"name"</span>: <span class="str">"未着手"</span> },  <span class="comment">&lt;-- これがカラムID</span>
+  { <span class="key">"id"</span>: <span class="str">"col_a4b5c6"</span>, <span class="key">"name"</span>: <span class="str">"進行中"</span> },
+  ...
+]</code></pre>
+    <p>メールで届いたタスクを最初に入れるカラム（通常は「未着手」）の ID を控えてください。</p>
+
+    <!-- Step 3 -->
+    <h2 id="step3"><span class="step-num">Step 3</span> 設定ファイルを編集する</h2>
+    <p><code>mail-import-config.php</code> をテキストエディタで開き、以下の項目を編集します。</p>
+
+    <pre><code><span class="comment">// プロトコル: 'imap'（推奨）または 'pop3'</span>
+<span class="key">'protocol'</span>  => <span class="str">'imap'</span>,
+
+<span class="comment">// IMAPの接続ホスト文字列</span>
+<span class="key">'imap_host'</span> => <span class="str">'{sv12345.xserver.jp:993/imap/ssl}INBOX'</span>,
+<span class="key">'imap_user'</span> => <span class="str">'kanban@yourdomain.com'</span>,
+<span class="key">'imap_pass'</span> => <span class="str">'メールのパスワード'</span>,
+
+<span class="comment">// Step 2 で確認したID</span>
+<span class="key">'board_id'</span>  => <span class="str">'board_a1b2c3d4'</span>,
+<span class="key">'column_id'</span> => <span class="str">'col_x1y2z3'</span>,
+
+<span class="comment">// タスクに変換を許可する送信元アドレス</span>
+<span class="key">'allowed_from'</span> => [
+    <span class="str">'alice@example.com'</span>,
+    <span class="str">'bob@example.com'</span>,
+],
+
+<span class="comment">// 送信者メアド → KanvasのユーザーID</span>
+<span class="key">'assignee_map'</span> => [
+    <span class="str">'alice@example.com'</span> => <span class="str">'alice'</span>,
+    <span class="str">'bob@example.com'</span>   => <span class="str">'bob'</span>,
+],</code></pre>
+
+    <div class="alert alert-warning">
+      ⚠️ <code>imap_pass</code> にメールのパスワードが平文で書かれます。
+      このファイルは <code>.htaccess</code> でWeb公開を禁止していますが、
+      FTP アクセス管理にも注意してください。
+    </div>
+
+    <!-- Step 4 -->
+    <h2 id="step4"><span class="step-num">Step 4</span> ファイルをアップロードする</h2>
+    <p>以下のファイルをアプリと同じフォルダにアップロードします。</p>
+
+    <table>
+      <thead><tr><th>ファイル</th><th>アップロード先</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr><td><code>mail-import.php</code></td><td>アプリのルートフォルダ</td><td>新規追加</td></tr>
+        <tr><td><code>mail-import-config.php</code></td><td>アプリのルートフォルダ</td><td>新規追加（設定編集済みのもの）</td></tr>
+        <tr><td><code>.htaccess</code></td><td>アプリのルートフォルダ</td><td>既存ファイルを<strong>上書き</strong></td></tr>
+      </tbody>
+    </table>
+
+    <!-- Step 5 -->
+    <h2 id="step5"><span class="step-num">Step 5</span> Xserver のクーロンを設定する</h2>
+
+    <div class="step-card">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>サーバーパネル → 「クーロン設定」を開く</strong>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>「クーロン追加」で以下を設定する</strong>
+        <table style="margin-top:10px">
+          <thead><tr><th>項目</th><th>設定値</th></tr></thead>
+          <tbody>
+            <tr><td>実行間隔</td><td>15分ごと（または任意）</td></tr>
+            <tr><td>コマンド</td><td><code>php /home/ユーザー名/ドメイン名/public_html/kanvas/mail-import.php</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>「確認画面へ進む」→「追加する」をクリック</strong>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      💡 コマンドのパスは環境によって異なります。Xserver の「ファイル管理」でアプリのフォルダのフルパスを確認してください。
+    </div>
+
+    <!-- Step 6 -->
+    <h2 id="step6"><span class="step-num">Step 6</span> 動作確認</h2>
+
+    <h3>テスト送信</h3>
+    <ol>
+      <li><code>allowed_from</code> に設定したアドレスから、専用メールアドレス宛にテストメールを送信</li>
+      <li>クーロンの実行を待つ（最大15分）か、SSH で手動実行する</li>
+      <li>Kanvasを開いて、タスクが登録されていることを確認</li>
+    </ol>
+
+    <h3>手動実行（SSH）</h3>
+    <p>すぐに確認したい場合は SSH で以下を実行します。</p>
+    <pre><code>php /home/ユーザー名/ドメイン名/public_html/kanvas/mail-import.php</code></pre>
+
+    <h3>ログの確認</h3>
+    <p>アプリのフォルダに生成される <code>mail-import.log</code> を確認します。</p>
+    <pre><code>[2026-05-24 10:15:01] ===== メールインポート開始 =====
+[2026-05-24 10:15:01] IMAP接続成功: kanban@yourdomain.com
+[2026-05-24 10:15:02] 1 件の未読メールを検出 (IMAP)
+[2026-05-24 10:15:02] 登録完了: [テスト送信] from alice@example.com → 担当: alice
+[2026-05-24 10:15:02] 結果: 登録 1 件 / スキップ 0 件</code></pre>
+
+    <!-- IMAP vs POP3 -->
+    <h2 id="protocol">IMAP と POP3 の違い</h2>
+    <table>
+      <thead><tr><th>項目</th><th>IMAP（推奨）</th><th>POP3</th></tr></thead>
+      <tbody>
+        <tr><td>処理後のメール</td><td>サーバーに残る（既読になる）</td><td>サーバーから削除される</td></tr>
+        <tr><td>メールの確認</td><td>Webメールでも引き続き閲覧可能</td><td>取得後は Webメールで見えなくなる</td></tr>
+        <tr><td>ポート番号（SSL）</td><td>993</td><td>995</td></tr>
+        <tr><td>ホスト文字列の例</td><td><code>{sv12345.xserver.jp:993/imap/ssl}INBOX</code></td><td><code>{sv12345.xserver.jp:995/pop3/ssl}INBOX</code></td></tr>
+        <tr><td>設定値</td><td><code>'protocol' => 'imap'</code></td><td><code>'protocol' => 'pop3'</code></td></tr>
+      </tbody>
+    </table>
+    <div class="alert alert-warning">
+      ⚠️ POP3 を使う場合、許可アドレス外からのメールも取得後に削除されます。
+      必ず受信専用の専用アドレスで運用してください。
+    </div>
+
+    <!-- タスクの内容 -->
+    <h2 id="task-content">タスクの内容イメージ</h2>
+    <p>メールから作成されたタスクは以下のようになります。</p>
+    <table>
+      <thead><tr><th>項目</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>タイトル</td><td>メールの件名（最大100文字）</td></tr>
+        <tr><td>説明</td><td>本文（最大約950文字）+ 送信者・受信日時</td></tr>
+        <tr><td>優先度</td><td>中（固定）</td></tr>
+        <tr><td>担当者</td><td><code>assignee_map</code> で一致した場合のみセット</td></tr>
+        <tr><td>締切日時</td><td>なし（後から手動で設定）</td></tr>
+        <tr><td>作成者</td><td><code>mail-import</code>（設定ファイルで変更可）</td></tr>
+      </tbody>
+    </table>
+    <p>説明欄の末尾には以下のメタ情報が自動で付加されます。</p>
+    <div style="background:#f8f9fa;border:1px solid #ddd;border-radius:6px;padding:14px 18px;font-size:13px;color:#555;line-height:2;margin:10px 0">
+      （本文の内容）<br>
+      ---<br>
+      📧 送信者: Alice &lt;alice@example.com&gt;<br>
+      📅 受信日時: 2026/05/24 10:14
+    </div>
+
+    <!-- トラブルシューティング -->
+    <h2 id="trouble">🔧 トラブルシューティング</h2>
+
+    <h3>IMAP接続に失敗する</h3>
+    <ul>
+      <li>ホスト名・ユーザー名・パスワードを再確認</li>
+      <li>Xserver のサーバーパネル「メールアカウント設定」でメールソフト設定を確認</li>
+      <li>PHP の IMAP 拡張が有効か確認（Xserver は標準で有効）</li>
+    </ul>
+
+    <h3>タスクが登録されない（ログに「スキップ」と出る）</h3>
+    <ul>
+      <li><code>allowed_from</code> に送信元アドレスが正しく登録されているか確認</li>
+      <li>アドレスの大文字・小文字、スペースに注意</li>
+    </ul>
+
+    <h3>ボードID・カラムIDが見つからないエラー</h3>
+    <ul>
+      <li><code>data/boards.json</code> と <code>data/columns-{boardId}.json</code> を再確認</li>
+      <li>設定ファイルのIDとファイル内のIDが完全一致しているか確認</li>
+    </ul>
+
+    <h3>文字化けする</h3>
+    <ul>
+      <li>日本語メールの文字コード（ISO-2022-JP 等）はスクリプトが自動変換しますが、一部の古いメールソフトでは対応できない場合があります</li>
+      <li>送信側を UTF-8 に設定することを推奨します</li>
+    </ul>
+
+    <div class="alert alert-success">
+      ✅ ログファイル <code>mail-import.log</code> に実行結果が記録されます。
+      うまくいかない場合はまずログを確認してください。
+    </div>
+
+    <hr style="margin:32px 0;border:none;border-top:1px solid #e0e0e0">
+    <p style="text-align:center;color:#aaa;font-size:12px">
+      📋 Kanvas - メール→タスク自動登録 セットアップガイド
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>

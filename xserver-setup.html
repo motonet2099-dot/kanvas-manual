@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xサーバー 設置手順 - Kanvasをレンタルサーバーで運用</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+
+  /* ===== ヒーロー ===== */
+  .hero {
+    background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(0,137,123,0.3);
+  }
+  .hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .hero .subtitle {
+    margin: 0;
+    font-size: 16px;
+    opacity: 0.95;
+    line-height: 1.6;
+  }
+  .hero .badges {
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero .badge {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* ===== サイドバー目次 ===== */
+  .toc {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7f8c8d;
+    margin: 0 0 12px 0;
+    font-weight: 600;
+  }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a {
+    display: block;
+    padding: 6px 8px;
+    color: #5d6d7e;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 4px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover {
+    background: #e0f2f1;
+    color: #00897b;
+    border-left-color: #00897b;
+  }
+  .toc .toc-time {
+    margin-top: 16px;
+    padding: 10px;
+    background: #e0f2f1;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #00695c;
+    text-align: center;
+  }
+
+  /* ===== メインコンテンツ ===== */
+  .content {
+    background: white;
+    border-radius: 10px;
+    padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+
+  h2 {
+    font-size: 24px;
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #00897b;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+  h2 .step-tag {
+    display: inline-block;
+    background: #00897b;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    margin-right: 10px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  h3 {
+    font-size: 18px;
+    color: #34495e;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 4px solid #00897b;
+    scroll-margin-top: 24px;
+  }
+
+  h4 {
+    font-size: 15px;
+    color: #34495e;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+
+  p { margin: 12px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  ul li, ol li { margin: 6px 0; }
+  strong { color: #2c3e50; font-weight: 600; }
+
+  /* ===== コード ===== */
+  code {
+    background: #f4f6f8;
+    color: #00695c;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9em;
+    border: 1px solid #e8ebee;
+  }
+
+  pre {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid #34495e;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+  }
+
+  /* ===== ステップカード ===== */
+  .step {
+    background: #e0f2f1;
+    border-left: 4px solid #00897b;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 12px 0;
+  }
+  .step .step-num {
+    display: inline-block;
+    background: #00897b;
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+
+  /* ===== アラート ===== */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 14px 0;
+    border-left: 4px solid;
+  }
+  .alert-info {
+    background: #e3f2fd;
+    border-color: #1976d2;
+    color: #0d47a1;
+  }
+  .alert-warning {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+  }
+  .alert-danger {
+    background: #fee;
+    border-color: #e74c3c;
+    color: #c0392b;
+  }
+  .alert-success {
+    background: #e8f5e9;
+    border-color: #2e7d32;
+    color: #1b5e20;
+  }
+  .alert-tip {
+    background: #e0f2f1;
+    border-color: #00897b;
+    color: #004d40;
+  }
+
+  /* ===== 比較表 ===== */
+  .compare-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .compare-card {
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .compare-card h4 {
+    margin-top: 0;
+    color: #00897b;
+  }
+
+  /* ===== テーブル ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid #e1e8ed;
+  }
+  th {
+    background: #e0f2f1;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* ===== フロー図 ===== */
+  .flow-diagram {
+    background: #e0f2f1;
+    border: 2px dashed #00897b;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+  }
+  .flow-step:not(:last-child) {
+    border-bottom: 1px dashed #80cbc4;
+  }
+  .flow-num {
+    background: #00897b;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 32px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ===== 区切り線 ===== */
+  hr {
+    border: none;
+    border-top: 1px solid #e1e8ed;
+    margin: 36px 0;
+  }
+
+  /* ===== URL例ボックス ===== */
+  .url-example {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-family: monospace;
+    font-size: 14px;
+    border-left: 4px solid #00897b;
+  }
+
+  /* ===== チェックリスト ===== */
+  .checklist {
+    list-style: none;
+    padding-left: 0;
+  }
+  .checklist li {
+    padding-left: 28px;
+    position: relative;
+    margin: 8px 0;
+  }
+  .checklist li::before {
+    content: "☐";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #00897b;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  /* ===== モバイル ===== */
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; padding: 0 12px; }
+    .toc { position: static; max-height: none; margin-bottom: 16px; }
+    .content { padding: 20px; }
+    .hero { padding: 32px 16px; }
+    .hero h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; }
+    .compare-box { grid-template-columns: 1fr; }
+  }
+
+  /* ===== 印刷用 ===== */
+  @media print {
+    body { background: white; }
+    .toc { display: none; }
+    .page { display: block; padding: 0; }
+    .hero { background: #00897b !important; -webkit-print-color-adjust: exact; }
+    .content { box-shadow: none; border: none; padding: 0; }
+    pre, code { font-size: 11px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+  }
+
+  /* Kanvas ミニロゴ（ヘッダーバッジ） */
+  .kanvas-mini-logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px 6px 6px; border-radius: 24px;
+    margin-bottom: 16px; user-select: none;
+  }
+  .kanvas-mini-logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 6px;
+    color: white; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .kanvas-mini-logo-text {
+    font-size: 14px; font-weight: 700; color: white;
+    letter-spacing: -0.2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-mini-logo">
+    <div class="kanvas-mini-logo-icon">K</div>
+    <div class="kanvas-mini-logo-text">Kanvas</div>
+  </div>  <h1>🌐 Xサーバー 設置手順</h1>
+  <p class="subtitle">
+    KanvasをXサーバー(レンタルサーバー)で運用する<br>
+    インターネット越しに完全公開する設定ガイド
+  </p>
+  <div class="badges">
+    <span class="badge">⏱️ 所要時間: 約30〜45分</span>
+    <span class="badge">📱 どこからでもアクセス可能</span>
+    <span class="badge">🔒 HTTPS標準対応</span>
+    <span class="badge">⚡ 高速・安定</span>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="toc">
+    <h3>📑 目次</h3>
+    <ul>
+      <li><a href="#overview">📖 全体の流れ</a></li>
+      <li><a href="#vs-nas">🆚 NASとの違い</a></li>
+      <li><a href="#prereq">📋 事前準備</a></li>
+      <li><a href="#step1">①  ドメイン/サブドメイン</a></li>
+      <li><a href="#step2">②  PHPバージョン設定</a></li>
+      <li><a href="#step3">③  ファイル一式アップロード</a></li>
+      <li><a href="#step4">④  パーミッション設定</a></li>
+      <li><a href="#step5">⑤  SSL(HTTPS)設定</a></li>
+      <li><a href="#step6">⑥  初期セットアップ</a></li>
+      <li><a href="#step7">⑦  セキュリティ追加</a></li>
+      <li><a href="#access">🔗 アクセスURL</a></li>
+      <li><a href="#security">🔒 セキュリティ重要事項</a></li>
+      <li><a href="#troubleshoot">🛠️ トラブル対処</a></li>
+      <li><a href="#cron">⏰ クーロン設定</a></li>
+      <li><a href="#migrate">🔀 設置場所の変更</a></li>
+      <li><a href="#checklist">✅ 確認リスト</a></li>
+    </ul>
+    <div class="toc-time">
+      💡 既にXサーバー契約済みなら<br>30分前後で公開可能
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <h2 id="overview">📖 全体の流れ</h2>
+    <p>Xサーバーは標準でPHP・MySQL・SSL・SFTPに対応しており、Kanvasを動かす環境として最適です。NASのように自宅回線に依存せず、いつでもどこからでも安定してアクセスできるのが最大のメリット。</p>
+
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div><strong>ドメイン/サブドメインを準備</strong> - 例: kanban.example.com</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div><strong>PHPバージョンを8.x系に設定</strong> - サーバーパネルで切替</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div><strong>ファイル一式をアップロード</strong> - File Manager or FTP</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div><strong>パーミッションを設定</strong> - data フォルダに書き込み権限</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div><strong>SSL(HTTPS)を有効化</strong> - Let's Encrypt無料証明書</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">6</div>
+        <div><strong>setup.phpで初期セットアップ</strong> - 管理者を登録</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">7</div>
+        <div><strong>BASIC認証等のセキュリティ追加</strong>(おすすめ)</div>
+      </div>
+    </div>
+
+    <hr>
+
+    <h2 id="vs-nas">🆚 NASとXサーバーの違い</h2>
+
+    <div class="compare-box">
+      <div class="compare-card">
+        <h4>🏠 NAS(DS223j)版</h4>
+        <ul>
+          <li><strong>場所</strong>: 自宅</li>
+          <li><strong>初期費用</strong>: NAS購入(約3万円)</li>
+          <li><strong>月額</strong>: 電気代のみ(月100円程度)</li>
+          <li><strong>外部アクセス</strong>: QuickConnect/Tailscale要</li>
+          <li><strong>速度</strong>: LAN内は高速、外は回線依存</li>
+          <li><strong>セキュリティ</strong>: 自分の管理下、攻撃面は小</li>
+          <li><strong>停電</strong>: 影響あり(UPS推奨)</li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <h4>🌐 Xサーバー版</h4>
+        <ul>
+          <li><strong>場所</strong>: データセンター(全国どこでも同じ)</li>
+          <li><strong>初期費用</strong>: 契約料(プランによる)</li>
+          <li><strong>月額</strong>: 約1,000円〜(プラン依存)</li>
+          <li><strong>外部アクセス</strong>: そのまま公開</li>
+          <li><strong>速度</strong>: 安定して高速</li>
+          <li><strong>セキュリティ</strong>: 公開サーバーのため対策必須</li>
+          <li><strong>停電</strong>: ほぼ影響なし(冗長化済)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="alert alert-tip">
+      <strong>💡 使い分けのおすすめ</strong><br>
+      ・外出先からよく使う → Xサーバー版<br>
+      ・家族でローカル共有メイン → NAS版<br>
+      ・両方契約済みなら、用途で使い分け(別データ運用)
+    </div>
+
+    <hr>
+
+    <h2 id="prereq">📋 事前準備</h2>
+
+    <p>以下を確認・準備してから設定を始めてください。</p>
+
+    <ul>
+      <li><strong>Xサーバーのアカウント</strong>(契約済み)</li>
+      <li><strong>サーバーパネルへのログイン情報</strong>(契約時のメール参照)</li>
+      <li><strong>独自ドメイン</strong>(契約済み・任意。なくても <code>xxxx.xsrv.jp</code> のサブドメインで動作可)</li>
+      <li><strong>Kanvasのファイル一式</strong>(NAS版と同じ kanban-nas フォルダ)</li>
+      <li><strong>FTPソフト</strong>(任意、推奨: FileZilla)</li>
+    </ul>
+
+    <div class="alert alert-info">
+      <strong>プランの目安</strong>: Kanvasは負荷が軽いので、Xサーバーの最安プラン(スタンダード)で十分動きます。すでに別用途で契約中なら、そのままサブドメインで運用するのが最もコスト効率が良いです。
+    </div>
+
+    <hr>
+
+    <h2 id="step1"><span class="step-tag">STEP 1</span>ドメイン or サブドメインを準備</h2>
+
+    <p>Kanvas用のアクセスURLを決めます。3つのパターンから選択できます。</p>
+
+    <h3>パターン1: 既存ドメインのサブドメイン(おすすめ)</h3>
+    <p>既に <code>example.com</code> のような独自ドメインを契約済みなら、<code>kanban.example.com</code> のようなサブドメインでカンバン専用URLを作れます。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>Xサーバーのサーバーパネルにログイン</p>
+      <p><span class="step-num">2</span><strong>ドメイン</strong> → <strong>サブドメイン設定</strong></p>
+      <p><span class="step-num">3</span>対象ドメインを選択して「<strong>サブドメイン設定追加</strong>」</p>
+      <p><span class="step-num">4</span>サブドメイン名に「<strong>kanban</strong>」を入力</p>
+      <p><span class="step-num">5</span>「<strong>確認画面へ進む</strong>」→「<strong>追加する</strong>」</p>
+      <p><span class="step-num">6</span>反映まで数分〜数時間待つ</p>
+    </div>
+
+    <p>完成形URL: <code>https://kanban.example.com/</code></p>
+
+    <h3>パターン2: 既存ドメインのサブディレクトリ</h3>
+    <p>新しくサブドメインを作らず、既存のサイトの下にカンバンを置く方法です。</p>
+
+    <p>完成形URL: <code>https://example.com/kanban/</code></p>
+
+    <p>この場合、Xサーバーの公開ディレクトリ(例: <code>example.com/public_html/</code>)の中に <code>kanban</code> フォルダを作ってファイルを置きます。</p>
+
+    <h3>パターン3: Xサーバー初期ドメイン</h3>
+    <p>独自ドメインがない場合、Xサーバー契約時に付与される初期ドメイン(<code>example.xsrv.jp</code> 形式)を使えます。</p>
+
+    <p>完成形URL: <code>https://example.xsrv.jp/kanban/</code></p>
+
+    <h3>サブドメインとサブフォルダ、どちらを選ぶべきか？</h3>
+
+    <table>
+      <tr><th></th><th>サブドメイン</th><th>サブフォルダ</th></tr>
+      <tr><td>URLの例</td><td><code>kanban.example.com</code></td><td><code>example.com/kanban/</code></td></tr>
+      <tr><td>Xserverの設定</td><td>サブドメイン設定が必要</td><td>フォルダを作るだけ</td></tr>
+      <tr><td>SSL証明書</td><td>別途発行が必要</td><td>メインドメインのSSLをそのまま使用</td></tr>
+      <tr><td>管理のしやすさ</td><td>やや手間がかかる</td><td>シンプル</td></tr>
+      <tr><td>独立性</td><td>独立したサイトとして扱われる</td><td>メインサイトの一部として扱われる</td></tr>
+    </table>
+
+    <h4>🏢 サブフォルダが向いているケース（自社・内部向け）</h4>
+    <p>業務用の内部ツールとして自社だけで使う場合は、サブフォルダが管理しやすくシンプルです。</p>
+    <pre><code>example.com/kanban/     ← カンバン
+example.com/schedule/   ← スケジュール管理
+example.com/tools/      ← その他のツール</code></pre>
+
+    <h4>🌐 サブドメインが向いているケース（外部・他社向け）</h4>
+    <p>他社や外部のユーザーに提供する場合は、サブドメインで会社ごとに独立した環境を作るのが適しています。データも完全に分離されるため安心です。</p>
+    <pre><code>a-company.example.com   ← A社専用
+b-company.example.com   ← B社専用
+c-company.example.com   ← C社専用</code></pre>
+
+    <div class="alert alert-warning">
+      <strong>⚠️ 他社へ提供する場合の注意</strong><br>
+      サブドメインで複数社に提供する場合、管理・保守の手間も会社の数だけ増えます。
+      運用コストも考慮した上で判断してください。
+    </div>
+
+    <div class="alert alert-tip">
+      💡 <strong>まとめ</strong>：自社・内部での利用なら<strong>サブフォルダ</strong>、外部・他社への提供なら<strong>サブドメイン</strong>が向いています。
+    </div>
+
+    <hr>
+
+    <h2 id="step2"><span class="step-tag">STEP 2</span>PHPバージョンを設定</h2>
+
+    <p>KanvasはPHP 7.4以上で動作します。Xサーバーの最新PHPに切り替えるのがおすすめ。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>サーバーパネル → <strong>PHP</strong> → <strong>PHP Ver.切替</strong></p>
+      <p><span class="step-num">2</span>対象ドメインを選択</p>
+      <p><span class="step-num">3</span>「<strong>PHP 8.2</strong>」または「<strong>PHP 8.3</strong>」(推奨)を選択</p>
+      <p><span class="step-num">4</span>「<strong>変更</strong>」をクリック</p>
+    </div>
+
+    <div class="alert alert-info">
+      💡 PHPバージョンはドメイン単位で設定されます。サブドメインも親ドメインのバージョンを継承します。
+    </div>
+
+    <hr>
+
+    <h2 id="step3"><span class="step-tag">STEP 3</span>ファイル一式をアップロード</h2>
+
+    <p>KanvasのファイルをXサーバーにアップロードします。FTPソフトまたはサーバーパネルのファイルマネージャで実施。</p>
+
+    <h3>方法A: ファイルマネージャ(Xサーバー標準・お手軽)</h3>
+    <div class="step">
+      <p><span class="step-num">1</span>サーバーパネル → <strong>ホームページ</strong> → <strong>ファイルマネージャ</strong></p>
+      <p><span class="step-num">2</span>アップロード先フォルダを開く:
+        <ul style="margin:6px 0 0 24px">
+          <li>サブドメインの場合: <code>kanban.example.com/public_html/</code></li>
+          <li>サブディレクトリの場合: <code>example.com/public_html/kanban/</code></li>
+        </ul>
+      </p>
+      <p><span class="step-num">3</span>右上の「<strong>アップロード</strong>」→ ファイル選択</p>
+      <p><span class="step-num">4</span>以下のファイル・フォルダを全てアップロード:</p>
+    </div>
+
+<pre><code>index.php
+boards.php
+users.php
+columns.php
+api.php
+setup.php
+.htaccess
+data/  (フォルダごと、中の .htaccess も含めて)
+README.md  (任意)
+README.html  (任意)</code></pre>
+
+    <h3>方法B: FTPソフト(FileZilla等・複数ファイル一括に便利)</h3>
+
+    <div class="step">
+      <p><span class="step-num">1</span>サーバーパネル → <strong>アカウント</strong> → <strong>FTPアカウント設定</strong> でFTP情報を確認</p>
+      <p><span class="step-num">2</span>FileZillaにFTP情報を入力(ホスト、ユーザー名、パスワード、ポート21)</p>
+      <p><span class="step-num">3</span>接続後、対象フォルダに移動してドラッグ&ドロップでアップロード</p>
+    </div>
+
+    <div class="alert alert-warning">
+      <strong>⚠️ ドットファイルの注意</strong><br>
+      <code>.htaccess</code> はOSによっては非表示扱いです。File Managerは標準で表示しますが、FileZillaの場合は「サーバー」→「強制的にすべてのファイルを表示」を有効にしてください。アップロード忘れに注意。
+    </div>
+
+    <hr>
+
+    <h2 id="step4"><span class="step-tag">STEP 4</span>パーミッションを設定</h2>
+
+    <p>PHPがJSONファイルを書き込めるよう、<code>data</code> フォルダの権限を変更します。</p>
+
+    <h3>ファイルマネージャでの設定</h3>
+    <div class="step">
+      <p><span class="step-num">1</span>ファイルマネージャで <code>data</code> フォルダを表示</p>
+      <p><span class="step-num">2</span><code>data</code> フォルダを右クリック → <strong>パーミッション変更</strong></p>
+      <p><span class="step-num">3</span>「<strong>705</strong>」または「<strong>755</strong>」に設定</p>
+      <p><span class="step-num">4</span>「変更」をクリック</p>
+    </div>
+
+    <h3>FileZillaでの設定</h3>
+    <div class="step">
+      <p>data フォルダを右クリック → <strong>ファイルパーミッション</strong> → 数値で「<code>705</code>」または「<code>755</code>」を入力</p>
+    </div>
+
+    <h3>各種ファイルのパーミッション</h3>
+    <table>
+      <tr><th>対象</th><th>パーミッション</th><th>備考</th></tr>
+      <tr><td>PHPファイル</td><td><code>644</code></td><td>標準のまま</td></tr>
+      <tr><td>フォルダ全般</td><td><code>755</code></td><td>標準のまま</td></tr>
+      <tr><td><code>data/</code> フォルダ</td><td><code>705</code> または <code>755</code></td><td>書き込み可能に</td></tr>
+      <tr><td><code>.htaccess</code></td><td><code>604</code></td><td>標準のまま</td></tr>
+    </table>
+
+    <div class="alert alert-warning">
+      <strong>777 は使わない</strong><br>
+      パーミッション 777(誰でも書き込み可)は絶対に設定しないでください。Xサーバーでは705で十分書き込みできます。セキュリティ上のリスクが大きいです。
+    </div>
+
+    <hr>
+
+    <h2 id="step5"><span class="step-tag">STEP 5</span>SSL(HTTPS)を有効化</h2>
+
+    <p>Xサーバーには無料のLet's Encrypt SSL証明書が標準搭載されています。必ず有効化してください。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>サーバーパネル → <strong>ドメイン</strong> → <strong>SSL設定</strong></p>
+      <p><span class="step-num">2</span>対象ドメイン(またはサブドメイン)を選択</p>
+      <p><span class="step-num">3</span>「<strong>独自SSL設定追加</strong>」タブをクリック</p>
+      <p><span class="step-num">4</span>サブドメインを選択して「<strong>確認画面へ進む</strong>」</p>
+      <p><span class="step-num">5</span>「<strong>追加する</strong>」をクリック</p>
+      <p><span class="step-num">6</span>反映まで数分〜1時間程度</p>
+    </div>
+
+    <h3>HTTPSへの自動リダイレクト設定</h3>
+    <p>HTTPでアクセスされた場合に自動的にHTTPSへ転送するため、<code>.htaccess</code> に以下を追記すると安全です。</p>
+
+<pre><code># HTTPS強制リダイレクト
+&lt;IfModule mod_rewrite.c&gt;
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+&lt;/IfModule&gt;</code></pre>
+
+    <div class="alert alert-tip">
+      💡 既存の <code>.htaccess</code> に追記する場合は、ファイル先頭の <code>&lt;FilesMatch "^\."&gt;</code> ブロックの前(または後)に追加してください。
+    </div>
+
+    <hr>
+
+    <h2 id="step6"><span class="step-tag">STEP 6</span>初期セットアップ(管理者を登録)</h2>
+
+    <div class="step">
+      <p><span class="step-num">1</span>ブラウザで以下のURLにアクセス:</p>
+    </div>
+
+    <div class="url-example">
+      https://kanban.example.com/setup.php
+    </div>
+
+    <div class="step">
+      <p><span class="step-num">2</span>管理者ユーザーを登録(NAS版と同じ画面):
+        <ul style="margin:6px 0 0 24px">
+          <li>ユーザーID(英数字)</li>
+          <li>表示名</li>
+          <li>パスワード(<strong>必ず10文字以上の強固なもの</strong>)</li>
+          <li>パスワード確認</li>
+        </ul>
+      </p>
+      <p><span class="step-num">3</span>「<strong>管理者として登録</strong>」</p>
+      <p><span class="step-num">4</span>登録完了後、<strong>必ず setup.php を削除</strong></p>
+    </div>
+
+    <div class="alert alert-danger">
+      <strong>⚠️ 公開サーバーでは setup.php 削除が必須!</strong><br>
+      公開サーバー上に setup.php を残しておくと、攻撃者が data/users.json を削除した上で setup.php を実行し、新管理者を登録するという攻撃が成立します。<strong>初期セットアップ完了後、すぐにファイルマネージャから setup.php を削除してください。</strong>
+    </div>
+
+    <hr>
+
+    <h2 id="step7"><span class="step-tag">STEP 7</span>BASIC認証を追加(強く推奨)</h2>
+
+    <p>公開サーバーでは、カンバンのログイン認証だけでなく、サーバーレベルでもう一段の認証(BASIC認証)を追加するのがおすすめです。これにより、攻撃者がそもそもログイン画面にすら到達できなくなります。</p>
+
+    <h3>サーバーパネルで設定</h3>
+    <div class="step">
+      <p><span class="step-num">1</span>サーバーパネル → <strong>ホームページ</strong> → <strong>アクセス制限</strong></p>
+      <p><span class="step-num">2</span>対象ドメイン → 該当フォルダ(<code>kanban</code>等)で「<strong>ONにする</strong>」</p>
+      <p><span class="step-num">3</span>「<strong>ユーザー設定</strong>」タブ → ユーザー追加(<strong>カンバンとは別のID/パスワード</strong>を推奨)</p>
+    </div>
+
+    <p>BASIC認証を設定後、アクセス時に以下のような認証ダイアログが表示されます。これを通過した後に、カンバンのログイン画面が表示されます。</p>
+
+    <div class="alert alert-info">
+      <strong>2段階認証の効果</strong><br>
+      1段目: BASIC認証(サーバー側)<br>
+      2段目: カンバンのログイン(アプリ側)<br>
+      → 攻撃者がカンバンの脆弱性を狙うこと自体ができなくなる
+    </div>
+
+    <h3>5人で共有する場合</h3>
+    <p>家族・チームの5人で使う場合は、BASIC認証は全員で共通のID/パスワードを使い、カンバン側で個別アカウントを管理するのが現実的です。</p>
+
+    <hr>
+
+    <h2 id="access">🔗 アクセスURL</h2>
+
+    <p>セットアップ完了後、以下のURLでアクセスできます。</p>
+
+    <h3>メインURL</h3>
+    <div class="url-example">
+      https://kanban.example.com/
+    </div>
+    <p>ログイン画面が表示され、登録した管理者IDとパスワードでログインできます。</p>
+
+    <h3>各画面のURL</h3>
+    <table>
+      <tr><th>画面</th><th>URL</th></tr>
+      <tr><td>カンバン(メイン)</td><td><code>https://kanban.example.com/</code></td></tr>
+      <tr><td>ボード管理</td><td><code>https://kanban.example.com/boards.php</code></td></tr>
+      <tr><td>カラム管理(管理者)</td><td><code>https://kanban.example.com/columns.php</code></td></tr>
+      <tr><td>ユーザー管理 / マイ設定</td><td><code>https://kanban.example.com/users.php</code></td></tr>
+    </table>
+
+    <h3>メンバーへの共有</h3>
+    <p>カンバンをチームで共有する場合、以下を伝えればOKです。</p>
+    <ol>
+      <li>カンバンURL: <code>https://kanban.example.com/</code></li>
+      <li>BASIC認証のID/パスワード(設定した場合)</li>
+      <li>各自のカンバン用ユーザーIDと初期パスワード</li>
+      <li>「ログイン後、設定画面で必ずパスワードを変更してください」と伝える</li>
+    </ol>
+
+    <hr>
+
+    <h2 id="security">🔒 セキュリティ重要事項</h2>
+
+    <p>公開サーバーで運用する以上、以下のセキュリティ対策は<strong>必須</strong>です。</p>
+
+    <h3>1. setup.php の削除</h3>
+    <p>初期セットアップ完了後、即削除。これは絶対です。</p>
+
+    <h3>2. BASIC認証の併用</h3>
+    <p>Xサーバーのアクセス制限機能でフォルダ全体にBASIC認証をかける。</p>
+
+    <h3>3. 強固なパスワード</h3>
+    <ul>
+      <li>カンバンユーザーのパスワード: 12文字以上、英数記号混在</li>
+      <li>BASIC認証のパスワード: 上と別にする</li>
+      <li>サーバーパネルのパスワード: 独立した強固なもの</li>
+    </ul>
+
+    <h3>4. HTTPS強制</h3>
+    <p>HTTPアクセスは自動でHTTPSにリダイレクト(STEP5参照)。</p>
+
+    <h3>5. data/ への直接アクセス禁止</h3>
+    <p>同梱の <code>data/.htaccess</code> で <code>Require all denied</code> が設定済み。アップロードを忘れないように。</p>
+
+    <h3>6. PHP情報の隠蔽</h3>
+    <p>サーバーパネル → <strong>PHP</strong> → <strong>php.ini設定</strong> で以下を設定すると、エラー情報の漏洩を防げます。</p>
+    <table>
+      <tr><th>項目</th><th>推奨値</th></tr>
+      <tr><td>display_errors</td><td><code>Off</code></td></tr>
+      <tr><td>expose_php</td><td><code>Off</code></td></tr>
+    </table>
+
+    <h3>7. 定期バックアップ</h3>
+    <p>Xサーバーには自動バックアップ機能(7日分・無料)があります。標準で有効ですが、念のため<strong>サーバーパネル → バックアップ</strong>で確認しておきましょう。</p>
+
+    <h3>8. アクセスログ監視</h3>
+    <p>不審なアクセスがないか、たまにサーバーパネル → アクセス解析 をチェック。</p>
+
+    <hr>
+
+    <h2 id="troubleshoot">🛠️ よくあるトラブル</h2>
+
+    <h3>500 Internal Server Error が表示される</h3>
+    <ul>
+      <li>PHPバージョンが古い(7.4未満) → STEP2の手順で最新版に</li>
+      <li><code>.htaccess</code> の文法エラー → アップロードしたファイルを確認</li>
+      <li>パーミッションが不適切 → 644/755に戻す</li>
+      <li>サーバーパネル → アクセス解析 → エラーログでメッセージ確認</li>
+    </ul>
+
+    <h3>「ユーザー定義の設定では既にセットアップ完了済み」と出る</h3>
+    <ul>
+      <li><code>data/users.json</code> が既に存在しています</li>
+      <li>再セットアップする場合: ファイルマネージャで <code>data/users.json</code> を削除してから再度 setup.php にアクセス</li>
+    </ul>
+
+    <h3>タスクが保存されない / 「保存に失敗しました」</h3>
+    <ul>
+      <li><code>data/</code> フォルダのパーミッションが書き込み可能か確認(705 または 755)</li>
+      <li>サーバーパネル → ディスク使用量 で容量がいっぱいになっていないか確認</li>
+    </ul>
+
+    <h3>HTTPS でアクセスすると証明書エラー</h3>
+    <ul>
+      <li>SSL設定がまだ反映されていない可能性(STEP5実施直後は最大1時間)</li>
+      <li>サーバーパネル → SSL設定 → 設定済みSSL一覧 で対象ドメインを確認</li>
+      <li>反映済みなのにエラーが出る場合はブラウザキャッシュをクリア</li>
+    </ul>
+
+    <h3>サブドメインにアクセスできない</h3>
+    <ul>
+      <li>サブドメイン設定の反映に最大24時間かかることがあります(通常は数分〜数時間)</li>
+      <li>DNSキャッシュをクリア(コマンドプロンプトで <code>ipconfig /flushdns</code>)</li>
+    </ul>
+
+    <h3>BASIC認証ダイアログが表示されない</h3>
+    <ul>
+      <li>サーバーパネル → アクセス制限 で「ON」になっているか再確認</li>
+      <li>サブドメインの場合、設定したフォルダが正しいか確認</li>
+    </ul>
+
+    <h3>NASのカンバンと同期したい</h3>
+    <p>残念ながら、NASとXサーバーは別々のインストールなので自動同期はできません。同じデータで使いたい場合は、片方をメイン、もう片方は使わないようにしてください。手動で <code>data/</code> フォルダをコピーすることは可能ですが、両方で同時編集すると上書き問題が発生するため、避けるのが無難です。</p>
+
+    <hr>
+
+    <h2 id="cron">⏰ クーロン設定（メールインポート機能）</h2>
+
+    <p>
+      メールを自動的にタスクとして登録する「メールインポート機能」を使う場合、
+      Xserver のクーロンを設定します。
+    </p>
+
+    <h3>クーロン設定手順</h3>
+    <div class="step">
+      <p><span class="step-num">1</span>サーバーパネル → <strong>サーバー設定</strong> → <strong>クーロン設定</strong></p>
+      <p><span class="step-num">2</span>「<strong>クーロンを追加する</strong>」をクリック</p>
+      <p><span class="step-num">3</span>以下の内容を入力：</p>
+    </div>
+
+    <table>
+      <tr><th>項目</th><th>設定値</th></tr>
+      <tr><td>実行間隔</td><td>毎15分</td></tr>
+      <tr><td>コマンド</td><td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanban/mail-import.php</code></td></tr>
+    </table>
+
+    <div class="alert alert-success">
+      <strong>✅ <code>-d extension=imap</code> は不要です</strong><br>
+      <code>mail-import.php</code> は PHP の imap 拡張を使わずに動作します（ソケット通信で直接メールサーバーと通信）。
+      以前のバージョンで <code>-d extension=imap</code> を付けていた場合は削除してください。<br><br>
+      <strong>正しい例：</strong><br>
+      <code>/usr/bin/php /home/xs000000/example.com/public_html/kanban/mail-import.php</code><br><br>
+      <strong>誤った例（古い設定）：</strong><br>
+      <code>/usr/bin/php -d extension=imap /home/.../mail-import.php</code>
+    </div>
+
+    <div class="alert alert-info">
+      💡 メールインポート機能の詳細な設定方法は <strong>mail-import-guide.html</strong> を参照してください。
+    </div>
+
+    <hr>
+
+    <h2 id="migrate">🔀 設置場所の変更（サブドメイン→サブフォルダ）</h2>
+
+    <p>
+      カンバンをサブドメイン（例：<code>kanban.example.com</code>）から
+      メインドメインのサブフォルダ（例：<code>example.com/kanban/</code>）へ
+      移動したい場合の手順です。
+    </p>
+
+    <div class="alert alert-tip">
+      💡 移動後のURLが変わるだけで、機能・設定・データはそのまま引き継がれます。
+    </div>
+
+    <div class="step">
+      <p><span class="step-num">1</span><strong>FTPで新しいフォルダにファイルをコピー</strong><br>
+        <code>public_html/kanban.example.com/</code> の中身を
+        <code>public_html/kanban/</code> にまるごとコピーします。
+      </p>
+      <p><span class="step-num">2</span><strong>新しいURLで動作確認</strong><br>
+        <code>https://example.com/kanban/</code> にアクセスしてログイン・操作ができるか確認します。
+      </p>
+      <p><span class="step-num">3</span><strong>クーロンのコマンドを更新</strong><br>
+        サーバーパネル → クーロン設定 → コマンドのパスを変更します。
+      </p>
+    </div>
+
+    <table>
+      <tr><th></th><th>コマンド</th></tr>
+      <tr><td>変更前</td><td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanban.ドメイン名/mail-import.php</code></td></tr>
+      <tr><td>変更後</td><td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanban/mail-import.php</code></td></tr>
+    </table>
+
+    <div class="step">
+      <p><span class="step-num">4</span><strong>サブドメインの削除（任意）</strong><br>
+        動作確認が取れたら、サーバーパネルからサブドメインを削除できます。
+        削除しなくても両方のURLでアクセス可能な状態になります。
+      </p>
+    </div>
+
+    <div class="alert alert-danger">
+      <strong>⚠️ サブドメインを削除するとフォルダも削除される場合があります。</strong><br>
+      必ず新しいフォルダへのコピーと動作確認が完了してから削除してください。
+    </div>
+
+    <hr>
+
+    <h2 id="checklist">✅ 確認リスト</h2>
+    <p>設定がすべて完了したか確認するためのチェックリストです。</p>
+
+    <ul class="checklist">
+      <li>Xサーバーのサーバーパネルにログインできる</li>
+      <li>サブドメイン(または対象フォルダ)を作成した</li>
+      <li>PHPバージョンを8.x系に切り替えた</li>
+      <li>Kanvasのファイル一式をアップロードした(.htaccess、dataフォルダ含む)</li>
+      <li><code>data/</code> フォルダのパーミッションを705(または755)に設定</li>
+      <li>SSL(Let's Encrypt)を有効化した</li>
+      <li>HTTPS強制リダイレクトを <code>.htaccess</code> に追記した</li>
+      <li>setup.php で管理者を登録した</li>
+      <li><strong>setup.php を削除した</strong>(重要!)</li>
+      <li>BASIC認証を追加した(推奨)</li>
+      <li>強固なパスワード(12文字以上)を設定した</li>
+      <li>HTTPSでカンバンにアクセスできることを確認した</li>
+      <li>メンバーをカンバンに追加した</li>
+      <li>各メンバーにアクセス情報を共有した</li>
+      <li>【メールインポート使用時】クーロンを設定した（<code>-d extension=imap</code> なし）</li>
+      <li>【メールインポート使用時】<code>mail-import.log</code> で動作確認した</li>
+    </ul>
+
+    <hr>
+
+    <p style="text-align:center;color:#95a5a6;font-size:12px;margin-top:32px">
+      🌐 Xサーバー 設置手順書<br>
+      Kanvas v3.0 レンタルサーバー設置編
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>

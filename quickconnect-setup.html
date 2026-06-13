@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickConnect 設定手順 - 外出先からKanvasへアクセス</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+
+  /* ===== ヒーロー ===== */
+  .hero {
+    background: linear-gradient(135deg, #ff6f00 0%, #e65100 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(255,111,0,0.3);
+  }
+  .hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .hero .subtitle {
+    margin: 0;
+    font-size: 16px;
+    opacity: 0.95;
+    line-height: 1.6;
+  }
+  .hero .badges {
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero .badge {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* ===== サイドバー目次 ===== */
+  .toc {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7f8c8d;
+    margin: 0 0 12px 0;
+    font-weight: 600;
+  }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a {
+    display: block;
+    padding: 6px 8px;
+    color: #5d6d7e;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 4px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover {
+    background: #fff3e0;
+    color: #ff6f00;
+    border-left-color: #ff6f00;
+  }
+  .toc .toc-time {
+    margin-top: 16px;
+    padding: 10px;
+    background: #fff3e0;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #ff6f00;
+    text-align: center;
+  }
+
+  /* ===== メインコンテンツ ===== */
+  .content {
+    background: white;
+    border-radius: 10px;
+    padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+
+  h2 {
+    font-size: 24px;
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #ff6f00;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+  h2 .step-tag {
+    display: inline-block;
+    background: #ff6f00;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    margin-right: 10px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  h3 {
+    font-size: 18px;
+    color: #34495e;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 4px solid #ff6f00;
+    scroll-margin-top: 24px;
+  }
+
+  h4 {
+    font-size: 15px;
+    color: #34495e;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+
+  p { margin: 12px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  ul li, ol li { margin: 6px 0; }
+  strong { color: #2c3e50; font-weight: 600; }
+
+  /* ===== コード ===== */
+  code {
+    background: #f4f6f8;
+    color: #e65100;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9em;
+    border: 1px solid #e8ebee;
+  }
+
+  pre {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid #34495e;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+  }
+
+  /* ===== ステップカード ===== */
+  .step {
+    background: #fff8e1;
+    border-left: 4px solid #ff6f00;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 12px 0;
+  }
+  .step .step-num {
+    display: inline-block;
+    background: #ff6f00;
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+
+  /* ===== 比較ボックス ===== */
+  .compare-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .compare-card {
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .compare-card.recommended {
+    border-color: #ff6f00;
+    background: #fff8e1;
+    box-shadow: 0 2px 8px rgba(255,111,0,0.15);
+  }
+  .compare-card h4 {
+    margin-top: 0;
+    color: #ff6f00;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .recommended-badge {
+    background: #ff6f00;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-left: 6px;
+  }
+
+  /* ===== アラート ===== */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 14px 0;
+    border-left: 4px solid;
+  }
+  .alert-info {
+    background: #e3f2fd;
+    border-color: #1976d2;
+    color: #0d47a1;
+  }
+  .alert-warning {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+  }
+  .alert-danger {
+    background: #fee;
+    border-color: #e74c3c;
+    color: #c0392b;
+  }
+  .alert-success {
+    background: #e8f5e9;
+    border-color: #2e7d32;
+    color: #1b5e20;
+  }
+  .alert-tip {
+    background: #fff3e0;
+    border-color: #ff6f00;
+    color: #bf360c;
+  }
+
+  /* ===== テーブル ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid #e1e8ed;
+  }
+  th {
+    background: #fff3e0;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* ===== 区切り線 ===== */
+  hr {
+    border: none;
+    border-top: 1px solid #e1e8ed;
+    margin: 36px 0;
+  }
+
+  /* ===== フロー図 ===== */
+  .flow-diagram {
+    background: #fff8e1;
+    border: 2px dashed #ff6f00;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+  }
+  .flow-step:not(:last-child) {
+    border-bottom: 1px dashed #ffcc80;
+  }
+  .flow-num {
+    background: #ff6f00;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 32px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ===== URL例ボックス ===== */
+  .url-example {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-family: monospace;
+    font-size: 14px;
+    border-left: 4px solid #ff6f00;
+  }
+
+  /* ===== チェックリスト ===== */
+  .checklist {
+    list-style: none;
+    padding-left: 0;
+  }
+  .checklist li {
+    padding-left: 28px;
+    position: relative;
+    margin: 8px 0;
+  }
+  .checklist li::before {
+    content: "☐";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #ff6f00;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  /* ===== モバイル ===== */
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; padding: 0 12px; }
+    .toc { position: static; max-height: none; margin-bottom: 16px; }
+    .content { padding: 20px; }
+    .hero { padding: 32px 16px; }
+    .hero h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; }
+    .compare-box { grid-template-columns: 1fr; }
+  }
+
+  /* ===== 印刷用 ===== */
+  @media print {
+    body { background: white; }
+    .toc { display: none; }
+    .page { display: block; padding: 0; }
+    .hero { background: #ff6f00 !important; -webkit-print-color-adjust: exact; }
+    .content { box-shadow: none; border: none; padding: 0; }
+    pre, code { font-size: 11px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+  }
+
+  /* Kanvas ミニロゴ（ヘッダーバッジ） */
+  .kanvas-mini-logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px 6px 6px; border-radius: 24px;
+    margin-bottom: 16px; user-select: none;
+  }
+  .kanvas-mini-logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 6px;
+    color: white; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .kanvas-mini-logo-text {
+    font-size: 14px; font-weight: 700; color: white;
+    letter-spacing: -0.2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-mini-logo">
+    <div class="kanvas-mini-logo-icon">K</div>
+    <div class="kanvas-mini-logo-text">Kanvas</div>
+  </div>  <h1>🔗 QuickConnect 設定手順</h1>
+  <p class="subtitle">
+    Synology純正の外部アクセス機能で<br>
+    外出先からKanvasにアクセスする
+  </p>
+  <div class="badges">
+    <span class="badge">⏱️ 所要時間: 約15〜30分</span>
+    <span class="badge">💰 完全無料</span>
+    <span class="badge">🔓 ポート開放不要</span>
+    <span class="badge">🏢 Synology純正</span>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="toc">
+    <h3>📑 目次</h3>
+    <ul>
+      <li><a href="#overview">📖 全体の流れ</a></li>
+      <li><a href="#nuro-warning">⚠️ NURO光ユーザーへ</a></li>
+      <li><a href="#step1">①  QuickConnect有効化</a></li>
+      <li><a href="#step2">②  接続方法を選ぶ</a></li>
+      <li><a href="#method-a">方法A: DSM経由</a></li>
+      <li><a href="#method-b">方法B: リバースプロキシ</a></li>
+      <li><a href="#method-c">方法C: DDNS+HTTPS</a></li>
+      <li><a href="#mobile-access">📱 スマホでアクセス</a></li>
+      <li><a href="#security">🔒 セキュリティ設定</a></li>
+      <li><a href="#troubleshoot">🛠️ トラブル対処</a></li>
+      <li><a href="#tailscale-alt">🔐 Tailscaleとの比較</a></li>
+      <li><a href="#checklist">✅ 確認リスト</a></li>
+    </ul>
+    <div class="toc-time">
+      💡 シンプル設定なら<br>15分で完了
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <h2 id="overview">📖 全体の流れ</h2>
+    <p>QuickConnectは、Synologyが提供する公式の外部アクセスサービスです。NAS側で有効化するだけで、Synologyのサーバーを経由して外出先からアクセスできるようになります。</p>
+
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div><strong>DSMでQuickConnectを有効化</strong> - Synologyアカウントでログイン</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div><strong>QuickConnect IDを設定</strong> - 自分専用のURLを決める</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div><strong>カンバンへのアクセス方法を選ぶ</strong> - 3つの方法から1つ</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div><strong>動作確認</strong> - LTE接続でアクセス</div>
+      </div>
+    </div>
+
+    <hr>
+
+    <h2 id="nuro-warning">⚠️ NURO光ユーザーへの重要なお知らせ</h2>
+    <div class="alert alert-warning">
+      <strong>NURO光(NSD-G1000T)環境では一部制限があります</strong><br>
+      QuickConnectは「リレー接続」モードで動作するため、NURO光の MAP-E 環境でも基本的には動きます。ただし、以下の点にご注意ください。
+      <ul style="margin-top:8px;color:inherit">
+        <li>速度: Synologyサーバー経由のリレーになる場合があり、Tailscale より速度面で劣ることがある</li>
+        <li>ポート転送ベースの方法は使えないので、後述の「方法A」または「方法B」を選んでください</li>
+        <li>「方法C(DDNS+HTTPS)」はNURO光ではポート443が開かない可能性が高く、推奨しません</li>
+      </ul>
+    </div>
+
+    <p>本格的な外部アクセスを快適にしたい場合は、<strong>Tailscaleを併用するのがおすすめ</strong>です(別資料 <code>tailscale-setup.html</code> 参照)。</p>
+
+    <hr>
+
+    <h2 id="step1"><span class="step-tag">STEP 1</span>QuickConnectを有効化</h2>
+
+    <h3>DSMで設定</h3>
+    <div class="step">
+      <p><span class="step-num">1</span>DSMにブラウザでログイン</p>
+      <p><span class="step-num">2</span><strong>コントロールパネル</strong> を開く</p>
+      <p><span class="step-num">3</span><strong>外部アクセス</strong> → <strong>QuickConnect</strong> タブをクリック</p>
+      <p><span class="step-num">4</span>「<strong>QuickConnectを有効化</strong>」にチェックを入れる</p>
+      <p><span class="step-num">5</span><strong>Synologyアカウント</strong> でログイン(初めての方は「Synologyアカウントを作成」から作成)</p>
+      <p><span class="step-num">6</span>「<strong>QuickConnect ID</strong>」を決めて入力(例: <code>motomatsu-home</code>)</p>
+      <p><span class="step-num">7</span>「<strong>適用</strong>」をクリック</p>
+    </div>
+
+    <div class="alert alert-tip">
+      💡 QuickConnect IDはあなただけの一意のIDで、URLの一部になります。半角英数字とハイフン(<code>-</code>)が使えます。後で変更可能。
+    </div>
+
+    <h3>確認</h3>
+    <p>有効化後、画面下部に以下のような表示が出ます。</p>
+
+    <div class="url-example">
+      https://motomatsu-home.quickconnect.to/
+    </div>
+
+    <p>このURLは <strong>DSMの管理画面</strong>(NAS自体の管理画面)に繋がるURLです。試しにスマホをLTE接続にして、このURLにアクセスしてみましょう。DSMのログイン画面が出れば、QuickConnect自体は正常に動作しています。</p>
+
+    <hr>
+
+    <h2 id="step2"><span class="step-tag">STEP 2</span>カンバンへの接続方法を選ぶ</h2>
+
+    <p>QuickConnectのデフォルトURLはDSM管理画面に繋がりますが、カンバンアプリ(<code>http://NASのIP:8080/</code>)にアクセスするには追加設定が必要です。3つの方法から選んでください。</p>
+
+    <table>
+      <tr>
+        <th>方法</th>
+        <th>難易度</th>
+        <th>URL</th>
+        <th>おすすめ度</th>
+      </tr>
+      <tr>
+        <td><strong>方法A</strong>: DSM経由</td>
+        <td>★(簡単)</td>
+        <td>DSMにログインして開く</td>
+        <td>⭐⭐⭐</td>
+      </tr>
+      <tr>
+        <td><strong>方法B</strong>: リバースプロキシ</td>
+        <td>★★(中)</td>
+        <td>専用URLで直接アクセス</td>
+        <td>⭐⭐⭐⭐⭐</td>
+      </tr>
+      <tr>
+        <td><strong>方法C</strong>: DDNS+HTTPS</td>
+        <td>★★★(難)</td>
+        <td>カスタムドメイン</td>
+        <td>⭐(NURO光ではほぼ不可)</td>
+      </tr>
+    </table>
+
+    <hr>
+
+    <h2 id="method-a">📝 方法A: DSM経由でアクセス(最もシンプル)</h2>
+
+    <p>QuickConnectで開いたDSMの中から、Web Stationを使ってカンバンにアクセスする方法です。設定の手間がほぼないですが、毎回DSMログインが必要です。</p>
+
+    <h3>アクセス手順</h3>
+    <div class="step">
+      <p><span class="step-num">1</span>外出先でブラウザを開く</p>
+      <p><span class="step-num">2</span>QuickConnectのURLを入力:</p>
+    </div>
+
+    <div class="url-example">
+      https://motomatsu-home.quickconnect.to/
+    </div>
+
+    <div class="step">
+      <p><span class="step-num">3</span>DSMのログイン画面が表示されるので、DSMのIDとパスワードでログイン</p>
+      <p><span class="step-num">4</span>DSMのデスクトップが表示される</p>
+      <p><span class="step-num">5</span><strong>Web Station</strong> アイコンをダブルクリック(なければメインメニューから検索)</p>
+      <p><span class="step-num">6</span>Web Station 画面で「<strong>Webポータル</strong>」タブを開く</p>
+      <p><span class="step-num">7</span>登録されている <code>kanban</code> ポータルのURLをクリック</p>
+      <p><span class="step-num">8</span>カンバンのログイン画面が開く</p>
+    </div>
+
+    <div class="alert alert-info">
+      <strong>メリット</strong>: 設定が一切不要、すぐに使える<br>
+      <strong>デメリット</strong>: 毎回DSMログインが必要、手順が多い、ブックマークしづらい
+    </div>
+
+    <hr>
+
+    <h2 id="method-b">⚙️ 方法B: リバースプロキシで専用URL(おすすめ)</h2>
+
+    <p>QuickConnectのサブドメインを使って、カンバン専用のURLでアクセスできるようにします。一度設定すれば直接ブックマーク可能で使い勝手が良くなります。</p>
+
+    <h3>リバースプロキシのルールを作成</h3>
+    <div class="step">
+      <p><span class="step-num">1</span>DSM → <strong>コントロールパネル</strong></p>
+      <p><span class="step-num">2</span><strong>ログインポータル</strong> → <strong>詳細</strong> → <strong>リバースプロキシ</strong> タブ</p>
+      <p><span class="step-num">3</span>「<strong>作成</strong>」ボタンをクリック</p>
+      <p><span class="step-num">4</span>以下の項目を入力:</p>
+    </div>
+
+    <h4>一般タブ</h4>
+    <table>
+      <tr><th>項目</th><th>設定値</th></tr>
+      <tr><td>リバースプロキシ名</td><td><code>kanban</code></td></tr>
+    </table>
+
+    <h4>ソース(着信先)</h4>
+    <table>
+      <tr><th>項目</th><th>設定値</th></tr>
+      <tr><td>プロトコル</td><td><code>HTTPS</code></td></tr>
+      <tr><td>ホスト名</td><td><code>kanban.motomatsu-home.synology.me</code><br>(QuickConnect IDに置き換え)</td></tr>
+      <tr><td>ポート</td><td><code>443</code></td></tr>
+      <tr><td>HSTS を有効化</td><td>チェック(任意)</td></tr>
+    </table>
+
+    <h4>宛先(転送先)</h4>
+    <table>
+      <tr><th>項目</th><th>設定値</th></tr>
+      <tr><td>プロトコル</td><td><code>HTTP</code></td></tr>
+      <tr><td>ホスト名</td><td><code>localhost</code></td></tr>
+      <tr><td>ポート</td><td><code>8080</code>(Webポータルで設定したポート)</td></tr>
+    </table>
+
+    <div class="step">
+      <p><span class="step-num">5</span>「<strong>保存</strong>」をクリック</p>
+    </div>
+
+    <h3>SSL証明書の設定(HTTPS化)</h3>
+    <p>QuickConnect経由でHTTPSアクセスするには、サブドメインに証明書を割り当てる必要があります。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>DSM → <strong>コントロールパネル</strong> → <strong>セキュリティ</strong> → <strong>証明書</strong></p>
+      <p><span class="step-num">2</span>既存の Synology 証明書(または Let's Encrypt 証明書)を選択</p>
+      <p><span class="step-num">3</span>「<strong>設定</strong>」をクリック</p>
+      <p><span class="step-num">4</span>サービス一覧で <code>kanban.motomatsu-home.synology.me</code> を選択して証明書を適用</p>
+      <p><span class="step-num">5</span>「<strong>OK</strong>」で保存</p>
+    </div>
+
+    <h3>アクセスURL</h3>
+    <p>設定後、以下のURLで直接カンバンにアクセスできます。</p>
+
+    <div class="url-example">
+      https://kanban.motomatsu-home.synology.me/
+    </div>
+
+    <div class="alert alert-success">
+      <strong>メリット</strong>: 専用URLで一発アクセス、ブックマーク可能、HTTPSで暗号化<br>
+      <strong>デメリット</strong>: 設定がやや複雑、サブドメイン化に時間がかかる場合あり
+    </div>
+
+    <div class="alert alert-tip">
+      💡 サブドメイン形式が動かない場合は、ホスト名を <code>motomatsu-home.synology.me</code>(サブドメイン無し)にしてポートを別の値(例: 50080)にする方法もあります。その場合のURLは <code>https://motomatsu-home.synology.me:50080/</code> になります。
+    </div>
+
+    <hr>
+
+    <h2 id="method-c">🌐 方法C: DDNS + ポート開放(NURO光では非推奨)</h2>
+
+    <div class="alert alert-danger">
+      <strong>NURO光+NSD-G1000T では推奨しません</strong><br>
+      この方法はルーター側でのポート開放が必要ですが、NURO光のMAP-E環境では443番ポートが開かないことが多く、設定しても繋がらない可能性が高いです。
+    </div>
+
+    <p>固定回線で通常のIPv4接続環境であれば、以下の手順で完全独自URLでアクセスできます。</p>
+
+    <div class="step">
+      <p><span class="step-num">1</span>DSM → <strong>外部アクセス</strong> → <strong>DDNS</strong> でSynology DDNSを設定<br>(例: <code>xxxxx.synology.me</code>)</p>
+      <p><span class="step-num">2</span>DSM → <strong>セキュリティ</strong> → <strong>証明書</strong> で Let's Encrypt 証明書を発行</p>
+      <p><span class="step-num">3</span>ルーターで 443番ポート → NAS にポート転送設定</p>
+      <p><span class="step-num">4</span>以下のURLでアクセス:</p>
+    </div>
+
+    <div class="url-example">
+      https://xxxxx.synology.me:8080/
+    </div>
+
+    <hr>
+
+    <h2 id="mobile-access">📱 スマホでアクセスを快適に</h2>
+
+    <h3>ホーム画面に追加</h3>
+    <p>QuickConnectのカンバンURLにアクセスしたら、ホーム画面に追加でアプリのように使えます。</p>
+    <ul>
+      <li><strong>iPhone(Safari)</strong>: 共有ボタン → 「ホーム画面に追加」</li>
+      <li><strong>Android(Chrome)</strong>: メニュー → 「ホーム画面に追加」</li>
+    </ul>
+
+    <h3>Synology DS finder アプリ</h3>
+    <p>SynologyのスマホアプリでもNASにアクセスできます。</p>
+    <ul>
+      <li><strong>DS finder</strong>: NAS発見・管理用</li>
+      <li><strong>DS file</strong>: ファイル閲覧用</li>
+      <li>カンバンはブラウザでアクセスするので、これらは必須ではありません</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="security">🔒 セキュリティのおすすめ設定</h2>
+
+    <p>外部に公開するため、セキュリティ対策は必須です。以下を全て実施することを強く推奨します。</p>
+
+    <h3>1. DSM側の自動ブロック</h3>
+    <div class="step">
+      <p>DSM → <strong>コントロールパネル</strong> → <strong>セキュリティ</strong> → <strong>自動ブロック</strong></p>
+      <p>「ログイン試行回数」を <code>5回</code>、「時間」を <code>5分</code>、「ブロック期間」を <code>無期限</code> または十分長く設定</p>
+    </div>
+
+    <h3>2. Synologyアカウントに2段階認証</h3>
+    <p>QuickConnectで使うSynologyアカウントは、必ず2段階認証を有効にしてください。</p>
+    <div class="step">
+      <p>Synologyアカウント(<a href="https://account.synology.com" target="_blank">account.synology.com</a>)→ <strong>セキュリティ</strong> → <strong>2段階認証を有効化</strong></p>
+    </div>
+
+    <h3>3. DSMの管理者パスワード強化</h3>
+    <ul>
+      <li>10文字以上、英数記号混在</li>
+      <li>定期的に変更</li>
+      <li>他のサービスと使い回さない</li>
+    </ul>
+
+    <h3>4. カンバンユーザーのパスワード</h3>
+    <ul>
+      <li>カンバンの各ユーザーパスワードも10文字以上を推奨</li>
+      <li>setup.php は初期セットアップ後すぐ削除</li>
+    </ul>
+
+    <h3>5. ファイアウォール</h3>
+    <div class="step">
+      <p>DSM → <strong>コントロールパネル</strong> → <strong>セキュリティ</strong> → <strong>ファイアウォール</strong></p>
+      <p>必要なポート(443、Webポータルのポート)のみ許可、それ以外はブロック</p>
+    </div>
+
+    <hr>
+
+    <h2 id="troubleshoot">🛠️ よくあるトラブル</h2>
+
+    <h3>QuickConnectのURLにアクセスできない</h3>
+    <ul>
+      <li>NAS側でQuickConnectが有効化されているか確認</li>
+      <li>QuickConnect IDが正しいか確認</li>
+      <li>Synologyのサーバー側に一時的な問題がないか <a href="https://status.synology.com" target="_blank">status.synology.com</a> で確認</li>
+    </ul>
+
+    <h3>カンバンが「Bad Gateway」エラーで開けない</h3>
+    <ul>
+      <li>リバースプロキシの宛先ポートが Webポータルのポート(8080など)と一致しているか確認</li>
+      <li>Web Station の Webポータルが有効になっているか確認</li>
+      <li>宛先ホストが <code>localhost</code> または <code>127.0.0.1</code> になっているか確認</li>
+    </ul>
+
+    <h3>サブドメイン(kanban.xxxxx.synology.me)が解決できない</h3>
+    <ul>
+      <li>DDNS設定でワイルドカードDNS(<code>*.xxxxx.synology.me</code>)が有効か確認</li>
+      <li>反映に時間がかかる場合があるので、設定後10〜30分待ってみる</li>
+      <li>Synology DDNSのワイルドカードは Synology アカウントでログインしている時に自動で対応されます</li>
+    </ul>
+
+    <h3>HTTPSで「証明書エラー」が出る</h3>
+    <ul>
+      <li>サブドメインに証明書が適用されているか確認(コントロールパネル → 証明書)</li>
+      <li>Let's Encrypt は90日ごとに自動更新されるが、失敗していないか確認</li>
+    </ul>
+
+    <h3>速度が遅い</h3>
+    <ul>
+      <li>QuickConnectは自動でP2P→リレーの順で接続を試みます</li>
+      <li>NURO光のような環境では、リレー接続にフォールバックすることが多く、速度が遅くなる場合があります</li>
+      <li>速度を重視するなら、Tailscale 併用がおすすめ</li>
+    </ul>
+
+    <h3>DSMにログインできない(QuickConnect経由)</h3>
+    <ul>
+      <li>DSMのユーザーIDとパスワードが正しいか確認(Synologyアカウントとは別)</li>
+      <li>2段階認証が有効な場合は、認証コードも入力</li>
+      <li>自動ブロックされていないか確認(コントロールパネル → 自動ブロック)</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="tailscale-alt">🔐 Tailscale との比較</h2>
+
+    <p>外部アクセスの選択肢として、Tailscale も有力です。以下の表で比較します。</p>
+
+    <div class="compare-box">
+      <div class="compare-card">
+        <h4>🔗 QuickConnect</h4>
+        <ul>
+          <li><strong>方式</strong>: Synologyリレー経由</li>
+          <li><strong>設定難易度</strong>: ★〜★★(方法による)</li>
+          <li><strong>速度</strong>: △〜○(回線条件次第)</li>
+          <li><strong>URL</strong>: <code>xxx.quickconnect.to</code></li>
+          <li><strong>利用者の操作</strong>: ブラウザだけでOK</li>
+          <li><strong>NURO光対応</strong>: ○(リレー経由で動作)</li>
+        </ul>
+      </div>
+      <div class="compare-card recommended">
+        <h4>🔐 Tailscale<span class="recommended-badge">推奨</span></h4>
+        <ul>
+          <li><strong>方式</strong>: P2P VPN(暗号化)</li>
+          <li><strong>設定難易度</strong>: ★★(各端末にアプリ要)</li>
+          <li><strong>速度</strong>: ◎(直接接続)</li>
+          <li><strong>URL</strong>: <code>nas-ds223j:8080</code></li>
+          <li><strong>利用者の操作</strong>: Tailscaleアプリ要</li>
+          <li><strong>NURO光対応</strong>: ◎(完全対応)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="alert alert-tip">
+      <strong>使い分けのおすすめ</strong>:
+      <ul style="margin-top:6px">
+        <li><strong>家族用・少人数</strong>: Tailscale(速くて快適)</li>
+        <li><strong>たまに見てもらう外部者</strong>: QuickConnect(アプリ不要)</li>
+        <li><strong>両方併用</strong>: 全く問題なし、用途で使い分け</li>
+      </ul>
+    </div>
+
+    <p>Tailscaleの設定手順は別資料 <code>tailscale-setup.html</code> を参照してください。</p>
+
+    <hr>
+
+    <h2 id="checklist">✅ 確認リスト</h2>
+    <p>QuickConnectの設定が完了したか確認するチェックリストです。</p>
+
+    <ul class="checklist">
+      <li>Synologyアカウントを作成・ログインした</li>
+      <li>DSMでQuickConnectを有効化した</li>
+      <li>QuickConnect IDを設定した</li>
+      <li><code>https://xxx.quickconnect.to/</code> でDSMにアクセスできることを確認</li>
+      <li>カンバンへの接続方法(A/B/C)を1つ選んだ</li>
+      <li>方法Bの場合: リバースプロキシのルールを作成した</li>
+      <li>方法Bの場合: SSL証明書をサブドメインに適用した</li>
+      <li>外出先(LTE/5G)からカンバンにアクセスできることを確認</li>
+      <li>DSMの自動ブロックを有効化した</li>
+      <li>Synologyアカウントに2段階認証を設定した</li>
+      <li>スマホのホーム画面にカンバンのショートカットを追加</li>
+    </ul>
+
+    <hr>
+
+    <p style="text-align:center;color:#95a5a6;font-size:12px;margin-top:32px">
+      🔗 QuickConnect 設定手順書<br>
+      Kanvas v3.0 外部アクセス設定編
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>

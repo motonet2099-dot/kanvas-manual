@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>メールからタスク登録 - 機能ガイド | Kanvas</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:    #2c6fad;
+  --blue-lt: #e8f2fb;
+  --blue-md: #b8d5f0;
+  --green:   #2e7d32;
+  --green-lt:#e8f5e9;
+  --orange:  #e65100;
+  --orange-lt:#fff3e0;
+  --red:     #c62828;
+  --red-lt:  #fdecea;
+  --gray:    #546e7a;
+  --gray-lt: #f5f7fa;
+  --border:  #dde3ec;
+  --text:    #2c3e50;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--gray-lt);
+}
+
+/* ── ヘッダー ── */
+.page-header {
+  background: linear-gradient(135deg, #1a3a5c 0%, #2c6fad 100%);
+  color: #fff;
+  padding: 36px 40px 28px;
+}
+.page-header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+.page-header p  { color: rgba(255,255,255,0.75); font-size: 14px; }
+.badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 2px 12px;
+  font-size: 12px;
+  margin-top: 10px;
+}
+/* Kanvas ミニロゴ */
+.kanvas-mini-logo {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 6px 14px 6px 6px; border-radius: 24px;
+  margin-bottom: 14px; user-select: none;
+}
+.kanvas-mini-logo-icon {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  border-radius: 6px;
+  color: white; font-weight: 800; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.kanvas-mini-logo-text {
+  font-size: 14px; font-weight: 700; color: white;
+  letter-spacing: -0.2px;
+}
+
+/* ── レイアウト ── */
+.layout {
+  display: flex;
+  align-items: flex-start;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+  gap: 28px;
+}
+
+/* ── 目次 ── */
+.toc {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 20px;
+}
+.toc-inner {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  padding: 18px;
+}
+.toc h3 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gray);
+  margin-bottom: 12px;
+}
+.toc ol { list-style: none; counter-reset: toc; }
+.toc li {
+  counter-increment: toc;
+  margin-bottom: 6px;
+}
+.toc a {
+  color: #555;
+  text-decoration: none;
+  font-size: 13px;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.toc a::before {
+  content: counter(toc) ".";
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.toc a:hover { color: var(--blue); }
+
+/* ── メインコンテンツ ── */
+.content { flex: 1; min-width: 0; }
+
+/* ── セクション ── */
+.section {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+}
+.section-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--blue);
+  border-bottom: 2px solid var(--blue-lt);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .num {
+  background: var(--blue);
+  color: #fff;
+  border-radius: 50%;
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+
+h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2c3e50;
+  margin: 22px 0 10px;
+}
+h3:first-child { margin-top: 0; }
+
+p { margin-bottom: 12px; }
+p:last-child { margin-bottom: 0; }
+
+/* ── フロー図 ── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.flow-step {
+  background: var(--blue-lt);
+  border: 1px solid var(--blue-md);
+  border-radius: 8px;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  min-width: 110px;
+}
+.flow-step strong { display: block; font-size: 11px; color: var(--blue); margin-bottom: 2px; }
+.flow-arrow {
+  color: var(--blue);
+  font-size: 20px;
+  padding: 0 8px;
+}
+
+/* ── ファイル一覧 ── */
+.file-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.file-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  align-items: flex-start;
+}
+.file-name {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  white-space: nowrap;
+  min-width: 200px;
+}
+.file-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  margin-left: 6px;
+  font-family: system-ui;
+  font-weight: 600;
+}
+.tag-new  { background: #e8f5e9; color: #2e7d32; }
+.tag-mod  { background: #fff3e0; color: #e65100; }
+.tag-gen  { background: #f3e5f5; color: #7b1fa2; }
+.file-desc { font-size: 13px; color: #555; line-height: 1.5; }
+
+/* ── ステップ ── */
+.steps { counter-reset: step; display: flex; flex-direction: column; gap: 16px; }
+.step {
+  display: flex;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fafbfc;
+  counter-increment: step;
+}
+.step::before {
+  content: counter(step);
+  background: var(--blue);
+  color: #fff;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.step-body { flex: 1; }
+.step-body strong { display: block; margin-bottom: 4px; }
+.step-body p, .step-body ul { font-size: 13px; color: #555; }
+
+/* ── コードブロック ── */
+pre {
+  background: #1e2a35;
+  color: #a8d8a8;
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+code {
+  background: #f0f4ff;
+  color: #4a6fa5;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 13px;
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+/* ── 設定画面の説明 ── */
+.settings-section {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 14px 0;
+  overflow: hidden;
+}
+.settings-section-header {
+  background: var(--blue-lt);
+  border-bottom: 1px solid var(--blue-md);
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--blue);
+}
+.settings-section-body { padding: 14px 16px; }
+.setting-row {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 13px;
+  align-items: flex-start;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label {
+  font-weight: 600;
+  color: #333;
+  min-width: 150px;
+  flex-shrink: 0;
+}
+.setting-desc { color: #555; line-height: 1.5; }
+
+/* ── テーブル ── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 12px 0;
+}
+th {
+  background: var(--blue-lt);
+  color: var(--blue);
+  font-weight: 700;
+  padding: 9px 14px;
+  text-align: left;
+  border-bottom: 2px solid var(--blue-md);
+}
+td {
+  padding: 9px 14px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafcff; }
+
+/* ── 注意ボックス ── */
+.note {
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  margin: 12px 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.note-icon { font-size: 18px; flex-shrink: 0; line-height: 1.3; }
+.note-info    { background: var(--blue-lt);   border-left: 4px solid var(--blue); }
+.note-ok      { background: var(--green-lt);  border-left: 4px solid var(--green); }
+.note-warn    { background: var(--orange-lt); border-left: 4px solid var(--orange); }
+.note-danger  { background: var(--red-lt);    border-left: 4px solid var(--red); }
+
+/* ── チェックリスト ── */
+ul.checklist { list-style: none; }
+ul.checklist li {
+  padding: 5px 0 5px 24px;
+  position: relative;
+  font-size: 13px;
+}
+ul.checklist li::before {
+  content: '✓';
+  position: absolute; left: 0;
+  color: var(--green); font-weight: 700;
+}
+
+ul, ol { padding-left: 20px; }
+li { margin-bottom: 4px; font-size: 13px; }
+
+/* ── トラブルシューティング ── */
+.trouble { margin-bottom: 16px; }
+.trouble-q {
+  background: #f8f9fa;
+  border-left: 3px solid var(--blue);
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 6px;
+}
+.trouble-a {
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .layout { flex-direction: column; }
+  .toc { width: 100%; position: static; }
+  .section { padding: 20px 18px; }
+  .flow { flex-direction: column; align-items: flex-start; }
+  .flow-arrow { transform: rotate(90deg); padding: 4px 0; }
+  .file-item { flex-direction: column; gap: 6px; }
+  .file-name { min-width: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="kanvas-mini-logo">
+    <div class="kanvas-mini-logo-icon">K</div>
+    <div class="kanvas-mini-logo-text">Kanvas</div>
+  </div>
+  <h1>📧 メールからタスク登録 — 機能ガイド</h1>
+  <p>Kanvas — メールインポート機能のセットアップ・設定・注意事項</p>
+  <span class="badge">最終更新: 2026年5月</span>
+</div>
+
+<div class="layout">
+
+  <!-- 目次 -->
+  <nav class="toc">
+    <div class="toc-inner">
+      <h3>目次</h3>
+      <ol>
+        <li><a href="#overview">概要・仕組み</a></li>
+        <li><a href="#files">ファイル構成</a></li>
+        <li><a href="#setup">セットアップ手順</a></li>
+        <li><a href="#settings">設定画面の使い方</a></li>
+        <li><a href="#cron">クーロンの設定</a></li>
+        <li><a href="#task-content">登録されるタスク内容</a></li>
+        <li><a href="#notes">注意事項</a></li>
+        <li><a href="#trouble">トラブルシューティング</a></li>
+        <li><a href="#migrate">設置場所の変更</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- メインコンテンツ -->
+  <main class="content">
+
+    <!-- 1. 概要 -->
+    <section class="section" id="overview">
+      <h2 class="section-title"><span class="num">1</span>概要・仕組み</h2>
+
+      <p>
+        特定のメールアドレスに届いたメールを、自動的にカンバンのタスクとして登録する機能です。
+        Xserver のクーロン機能と組み合わせて、定期的にメールを確認してタスクを生成します。
+      </p>
+
+      <div class="flow">
+        <div class="flow-step"><strong>①</strong>メール受信<br>（会社メール等）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>②</strong>クーロン起動<br>（15分ごと）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>③</strong>IMAP接続<br>未読メールを確認</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>④</strong>タスクに変換<br>ボードへ登録</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>⑤</strong>メールを既読<br>（削除しない）</div>
+      </div>
+
+      <div class="note note-ok">
+        <span class="note-icon">✅</span>
+        <div>
+          <strong>IMAPモードでは、メールはサーバーに残ります。</strong><br>
+          タスク登録後もメールソフトでそのまま読めます。既読状態になるだけです。
+        </div>
+      </div>
+
+      <h3>対応している使い方</h3>
+      <ul>
+        <li>会社のメールアドレスに届いたメールを直接タスク登録する</li>
+        <li>タスク登録専用のメールアドレスを作成して、そこに送ってもらう</li>
+        <li>他のメールアドレスから転送して登録する</li>
+        <li><strong>ボードごとに異なるメールアドレスを設定する（マルチアカウント）</strong></li>
+      </ul>
+
+      <div class="note note-ok">
+        <span class="note-icon">🆕</span>
+        <div>
+          <strong>マルチアカウント対応：ボード1つにメールアドレス1つを設定できます。</strong><br>
+          例えば「営業部ボード → sales@company.com」「サポートボード → support@company.com」のように、
+          ボードごとに受信するメールアドレスを分けられます。
+          クーロンは1つのまま、1回の実行で全アカウントを処理します。
+        </div>
+      </div>
+
+      <h3>クーロンとメールサーバーは別々のもの</h3>
+      <p>
+        クーロンは「定期的に <code>mail-import.php</code> を実行する」役割だけを持ちます。<br>
+        <code>mail-import.php</code> は設定画面で指定したメールサーバーに接続するため、
+        接続先はどこのサーバーでも構いません。
+      </p>
+
+      <div style="background:#f5f7fa;border:1px solid #dde3ec;border-radius:10px;padding:16px 20px;margin:14px 0;font-size:13px;line-height:2;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="background:#e8f2fb;border:1px solid #b8d5f0;border-radius:8px;padding:8px 14px;text-align:center;">
+            <strong style="display:block;font-size:11px;color:#2c6fad;">クーロン</strong>
+            自分のXserver上<br>（変更不要）
+          </div>
+          <div style="color:#2c6fad;font-size:20px;">→</div>
+          <div style="background:#e8f2fb;border:1px solid #b8d5f0;border-radius:8px;padding:8px 14px;text-align:center;">
+            <strong style="display:block;font-size:11px;color:#2c6fad;">mail-import.php</strong>
+            設定に従って<br>メールサーバーへ接続
+          </div>
+          <div style="color:#2c6fad;font-size:20px;">→</div>
+          <div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:8px 14px;text-align:center;line-height:1.8;">
+            <strong style="display:block;font-size:11px;color:#2e7d32;">接続先（どこでもOK）</strong>
+            別のXserverのメール<br>
+            Gmailなど他社メール<br>
+            他者のメールアドレス
+          </div>
+        </div>
+      </div>
+
+      <table>
+        <tr><th>接続先の例</th><th>クーロン設定</th><th>変更が必要なもの</th></tr>
+        <tr>
+          <td>自分のXserverのメール</td>
+          <td>✅ 変更不要</td>
+          <td>なし（初期設定のまま）</td>
+        </tr>
+        <tr>
+          <td>別のXserverで管理されているメール</td>
+          <td>✅ 変更不要</td>
+          <td>設定画面の接続情報のみ</td>
+        </tr>
+        <tr>
+          <td>他者のメールアドレス（社員など）</td>
+          <td>✅ 変更不要</td>
+          <td>設定画面の接続情報のみ</td>
+        </tr>
+        <tr>
+          <td>Gmail / Outlook など他社メール</td>
+          <td>✅ 変更不要</td>
+          <td>設定画面の接続情報のみ（※）</td>
+        </tr>
+      </table>
+      <p style="font-size:12px;color:#888;margin-top:6px;">
+        ※ Gmail などは「アプリパスワード」の発行が必要な場合があります。
+      </p>
+
+      <div class="note note-info" style="margin-top:4px;">
+        <span class="note-icon">💡</span>
+        <div>
+          接続先を変更したいときは、<strong>設定画面（📧 メール設定）の接続情報を更新して保存するだけ</strong>です。
+          クーロンのコマンドは変更する必要はありません。
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ファイル構成 -->
+    <section class="section" id="files">
+      <h2 class="section-title"><span class="num">2</span>ファイル構成</h2>
+
+      <div class="file-list">
+        <div class="file-item">
+          <div>
+            <div class="file-name">mail-import-settings.php
+              <span class="file-tag tag-new">新規</span>
+            </div>
+            <div class="file-desc">
+              ブラウザから設定を入力・保存できる管理画面。管理者のみアクセス可能。
+              カンバン画面の右上「☰」メニュー →「📧 メール設定」から開けます。
+            </div>
+          </div>
+        </div>
+        <div class="file-item">
+          <div>
+            <div class="file-name">mail-import-config.json
+              <span class="file-tag tag-gen">自動生成</span>
+            </div>
+            <div class="file-desc">
+              接続情報や登録先などの設定が保存されるファイル（JSON形式）。
+              設定画面から「保存」すると自動的に作成・更新されます。<br>
+              <strong>パスワードが含まれるため、.htaccess でWeb公開を禁止しています。</strong><br>
+              <span style="color:#888;font-size:12px;">
+                ※ 旧バージョンの <code>mail-import-config.php</code> が残っていても自動的に引き継がれます。
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="file-item">
+          <div>
+            <div class="file-name">mail-import.php
+              <span class="file-tag tag-new">新規</span>
+            </div>
+            <div class="file-desc">
+              クーロンから実行されるスクリプト本体。
+              メールを受信してタスクに変換する処理を行います。
+              直接ブラウザからはアクセスしません（CLIのみ）。<br>
+              <strong>PHP の imap 拡張を使わない純粋なソケット通信で動作します（Xserver のクーロン環境でも動作確認済み）。</strong>
+            </div>
+          </div>
+        </div>
+        <div class="file-item">
+          <div>
+            <div class="file-name">.htaccess
+              <span class="file-tag tag-mod">更新</span>
+            </div>
+            <div class="file-desc">
+              <code>mail-import-config.json</code>、<code>mail-import-config.php</code>、<code>mail-import.log</code> への
+              Web経由のアクセスを禁止するルールを追加しています。
+            </div>
+          </div>
+        </div>
+        <div class="file-item">
+          <div>
+            <div class="file-name">mail-import.log
+              <span class="file-tag tag-gen">自動生成</span>
+            </div>
+            <div class="file-desc">
+              実行ログ。クーロンが動いたときに自動作成されます。
+              512KB を超えると <code>mail-import.log.bak</code> にローテートされます。
+              FTPで確認可能（Webからはアクセス禁止）。
+            </div>
+          </div>
+        </div>
+        <div class="file-item">
+          <div>
+            <div class="file-name">index.php
+              <span class="file-tag tag-mod">更新</span>
+            </div>
+            <div class="file-desc">
+              管理者の「☰」メニューに「📧 メール設定」を追加。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. セットアップ手順 -->
+    <section class="section" id="setup">
+      <h2 class="section-title"><span class="num">3</span>セットアップ手順</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-body">
+            <strong>ファイルをサーバーへアップロード</strong>
+            <p>以下のファイルを Xserver のカンバンフォルダへアップロードします。</p>
+            <ul>
+              <li><code>mail-import-settings.php</code>（新規）</li>
+              <li><code>mail-import.php</code>（新規）</li>
+              <li><code>.htaccess</code>（更新）</li>
+              <li><code>index.php</code>（更新）</li>
+            </ul>
+            <p style="margin-top:8px">※ <code>mail-import-config.json</code> は設定画面を保存すると自動生成されます。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-body">
+            <strong>設定画面で接続情報を入力する</strong>
+            <p>カンバンにログイン（管理者）→ 右上「☰」→「📧 メール設定」をクリック。<br>
+            詳しい入力方法は次のセクション「設定画面の使い方」を参照してください。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-body">
+            <strong>接続テストを実行する</strong>
+            <p>設定画面の「🔌 接続テスト」ボタンを押して、接続成功を確認します。</p>
+            <div class="note note-ok" style="margin-top:8px">
+              <span class="note-icon">✅</span>
+              <div>「接続成功！ 受信トレイのメール数: XX 件」と表示されればOKです。</div>
+            </div>
+            <div class="note note-warn" style="margin-top:8px">
+              <span class="note-icon">⚠️</span>
+              <div>接続失敗の場合は、サーバー名・パスワードを再確認してください。
+              Xserverのサーバー名は <strong>サーバーパネル → メール設定 → メールソフト設定</strong> で確認できます。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-body">
+            <strong>Xserver にクーロンを設定する</strong>
+            <p>次のセクション「クーロンの設定」を参照してください。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-body">
+            <strong>テストメールを送って動作確認</strong>
+            <p>
+              <code>allowed_from</code> に登録したアドレスからテストメールを送信し、
+              クーロンが実行されるまで待ちます（最大15分）。
+              その後、ボードにタスクが追加されていれば完了です。
+            </p>
+            <p style="margin-top:6px">
+              ログファイル（<code>mail-import.log</code>）をFTPで確認すると、
+              処理結果の詳細がわかります。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 設定画面の使い方 -->
+    <section class="section" id="settings">
+      <h2 class="section-title"><span class="num">4</span>設定画面の使い方</h2>
+
+      <p>カンバン画面（管理者でログイン）の右上「☰」メニュー →「📧 メール設定」から開きます。</p>
+
+      <!-- タブUI の説明 -->
+      <h3>🗂️ アカウントのタブ構成</h3>
+      <p>
+        設定画面はアカウント（メールアドレス）ごとに<strong>タブ</strong>で管理します。
+        タブを切り替えることで、それぞれのアカウントの設定を個別に編集できます。
+      </p>
+
+      <div style="background:#f5f7fa;border:1px solid #dde3ec;border-radius:10px;padding:16px 20px;margin:14px 0;font-size:13px;">
+        <div style="display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;">
+          <div style="background:#fff;border:1px solid #dde3ec;border-radius:6px 6px 0 0;padding:6px 14px;font-weight:700;font-size:13px;color:#2c3e50;">営業メール</div>
+          <div style="background:#e8edf5;border:1px solid #dde3ec;border-radius:6px 6px 0 0;padding:6px 14px;font-size:13px;color:#666;">サポートメール</div>
+          <div style="background:#f0f6ff;border:1px dashed #4a90e2;border-radius:6px;padding:5px 12px;font-size:13px;color:#4a90e2;font-weight:700;margin-left:4px;">＋ 追加</div>
+        </div>
+        <div style="border:1px solid #dde3ec;border-radius:0 8px 8px 8px;background:#fff;padding:14px 16px;font-size:12px;color:#555;">
+          ← アクティブなタブの設定が表示されます
+        </div>
+      </div>
+
+      <table style="margin-bottom:16px;">
+        <tr><th>操作</th><th>方法</th></tr>
+        <tr>
+          <td>アカウントの追加</td>
+          <td>「＋ 追加」ボタンをクリックすると新しいタブが追加されます</td>
+        </tr>
+        <tr>
+          <td>アカウントの削除</td>
+          <td>各タブを開いて右上の「🗑️ 削除」ボタンをクリック（最低1つは残す必要があります）</td>
+        </tr>
+        <tr>
+          <td>アカウントの有効化/無効化</td>
+          <td>各タブの「有効」チェックボックスをオフにすると、そのアカウントはスキップされます</td>
+        </tr>
+      </table>
+
+      <!-- アカウントラベル -->
+      <div class="settings-section">
+        <div class="settings-section-header">🏷️ アカウント名（ラベル）</div>
+        <div class="settings-section-body">
+          <div class="setting-row">
+            <div class="setting-label">ラベル名</div>
+            <div class="setting-desc">
+              タブに表示されるアカウントの名前です。わかりやすい名前を入力してください。<br>
+              例：<code>営業メール</code>、<code>サポート窓口</code>、<code>問合せフォーム</code><br>
+              入力すると同時にタブの表示も更新されます。
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">有効</div>
+            <div class="setting-desc">
+              チェックを外すと、そのアカウントの処理をスキップします。<br>
+              一時的に停止したい場合に使用します（設定は残ります）。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 接続設定 -->
+      <div class="settings-section">
+        <div class="settings-section-header">📡 接続設定</div>
+        <div class="settings-section-body">
+          <div class="setting-row">
+            <div class="setting-label">プロトコル</div>
+            <div class="setting-desc">
+              <strong>IMAP（推奨）</strong> を選択してください。<br>
+              メールをサーバーに残したまま「既読」にします。メールソフトで引き続き読めます。<br>
+              POP3 はメールをサーバーから削除するため、通常のメールアドレスには不向きです。
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">メールサーバーのホスト名</div>
+            <div class="setting-desc">
+              Xserver の場合：<br>
+              <code>サーバーパネル → メール設定 → メールソフト設定</code> で確認。<br>
+              <code>sv12345.xserver.jp</code> のような形式のサーバー名を入力します。<br>
+              入力すると下に接続文字列が自動生成されます。
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">SSL/TLS を使用</div>
+            <div class="setting-desc">
+              チェックをつけたまま（推奨）にしてください。<br>
+              チェックあり → ポート 993（IMAP）/ 995（POP3）<br>
+              チェックなし → ポート 143（IMAP）/ 110（POP3）
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">受信フォルダ</div>
+            <div class="setting-desc">
+              通常は <code>INBOX</code> のままで問題ありません。
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">メールアドレス</div>
+            <div class="setting-desc">
+              受信メールを確認したいメールアドレスを入力します（例：<code>tanaka@company.com</code>）。
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">パスワード</div>
+            <div class="setting-desc">
+              そのメールアドレスのパスワードを入力します。<br>
+              保存すると <code>mail-import-config.json</code> に書き込まれますが、
+              .htaccess でWeb公開を禁止しているため外部から読まれることはありません。
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">🔌 接続テスト</div>
+            <div class="setting-desc">
+              入力内容でメールサーバーへの接続を試みます。
+              <strong>保存前に必ずテストして成功を確認</strong>してください。<br>
+              各アカウントごとに個別にテストできます。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- タスク登録先 -->
+      <div class="settings-section">
+        <div class="settings-section-header">📋 タスク登録先</div>
+        <div class="settings-section-body">
+          <div class="setting-row">
+            <div class="setting-label">ボード</div>
+            <div class="setting-desc">
+              タスクを登録したいボードを選択します。<br>
+              <strong>アカウントごとに異なるボードを設定できます。</strong><br>
+              ボードを選択するとカラムの選択肢が更新されます。
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">カラム（登録先）</div>
+            <div class="setting-desc">
+              受信したメールを最初に置くカラムを選択します。<br>
+              例：「受付」「未着手」「インボックス」など。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 送信元フィルタ -->
+      <div class="settings-section">
+        <div class="settings-section-header">📨 送信元フィルタ</div>
+        <div class="settings-section-body">
+          <div class="setting-row">
+            <div class="setting-label">許可するメールアドレス</div>
+            <div class="setting-desc">
+              1行に1アドレスを入力します。ここに記載したアドレスからのメールだけがタスクに変換されます。<br>
+              <strong>空白のまま</strong>にすると、すべてのアドレスから受け付けます（メールアドレスを非公開にしている場合のみ推奨）。<br><br>
+              例：<br>
+              <code>client@example.com</code><br>
+              <code>partner@company.co.jp</code>
+              <div class="note note-warn" style="margin-top:10px">
+                <span class="note-icon">⚠️</span>
+                <div>
+                  <strong>転送メールを使っている場合の注意：</strong><br>
+                  会社メールから別アドレスへ転送している場合、
+                  From（送信者）が変わることがあります。
+                  接続テスト後にログ（<code>mail-import.log</code>）を確認して、
+                  実際の From アドレスをここに入力してください。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 担当者マッピング -->
+      <div class="settings-section">
+        <div class="settings-section-header">👤 担当者マッピング</div>
+        <div class="settings-section-body">
+          <div class="setting-row">
+            <div class="setting-label">マッピングの設定</div>
+            <div class="setting-desc">
+              メール送信者のアドレスと、カンバンのユーザーを対応付けます。<br>
+              「＋ マッピングを追加」から行を追加し、
+              メールアドレスとユーザーを選択してください。<br><br>
+              一致するアドレスがない場合は、担当者なしでタスクが作成されます。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note note-info" style="margin-top:16px">
+        <span class="note-icon">💡</span>
+        <div>
+          設定を変更したら <strong>「💾 設定を保存する」</strong> ボタンを押してください。
+          全アカウントの設定がまとめて <code>mail-import-config.json</code> に保存されます。
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. クーロンの設定 -->
+    <section class="section" id="cron">
+      <h2 class="section-title"><span class="num">5</span>クーロンの設定</h2>
+
+      <p>Xserver のサーバーパネルからクーロンを設定します。</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-body">
+            <strong>サーバーパネルにログイン</strong>
+            <p><a href="https://www.xserver.ne.jp/login_server.php" target="_blank">https://www.xserver.ne.jp/login_server.php</a></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-body">
+            <strong>クーロン設定を開く</strong>
+            <p>「サーバー設定」→「クーロン設定」→「クーロンを追加する」</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-body">
+            <strong>以下の内容を入力</strong>
+            <table>
+              <tr><th>項目</th><th>設定値</th></tr>
+              <tr><td>実行間隔</td><td>15分ごと（「毎15分」を選択）</td></tr>
+              <tr><td>コマンド</td><td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanban/mail-import.php</code></td></tr>
+            </table>
+            <div class="note note-warn" style="margin-top:10px">
+              <span class="note-icon">⚠️</span>
+              <div><code>ユーザー名</code> と <code>ドメイン名</code> は実際の値に置き換えてください。</div>
+            </div>
+            <div class="note note-ok" style="margin-top:10px">
+              <span class="note-icon">✅</span>
+              <div>
+                <strong><code>-d extension=imap</code> は不要です。</strong><br>
+                <code>mail-import.php</code> は PHP の imap 拡張を使用しないため、
+                このオプションを付ける必要はありません。
+                もし以前のコマンドに含まれていた場合は削除してください。<br><br>
+                <strong>正しい例：</strong><br>
+                <code>/usr/bin/php /home/xs000000/example.com/public_html/kanban/mail-import.php</code><br><br>
+                <strong>誤った例（古い設定）：</strong><br>
+                <code>/usr/bin/php -d extension=imap /home/.../mail-import.php</code>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-body">
+            <strong>手動で動作確認（任意）</strong>
+            <p>クーロンを待たずに確認したい場合は、次のいずれかで実行できます：</p>
+            <ul>
+              <li>
+                <strong>📱 アプリ画面から（推奨・SSH不要）</strong><br>
+                Kanvasを開き、右上「☰」メニュー →「📧 メール着信チェック」をクリック。<br>
+                結果がトーストで表示され、新着があればボードも自動更新されます。<br>
+                <span style="font-size:13px;color:#666">※ 全ユーザーが実行可能。メール設定（クーロン用と同じ設定ファイル）が必須。</span>
+              </li>
+              <li style="margin-top:10px">
+                <strong>💻 SSH から</strong><br>
+                <pre style="margin-top:4px"><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanban/mail-import.php</code></pre>
+                または FTP クライアントでログ（<code>mail-import.log</code>）を確認します。
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 登録されるタスク内容 -->
+    <section class="section" id="task-content">
+      <h2 class="section-title"><span class="num">6</span>登録されるタスク内容</h2>
+
+      <table>
+        <tr><th>タスクのフィールド</th><th>メールの何が入るか</th></tr>
+        <tr><td>タイトル</td><td>メールの件名（最大100文字）</td></tr>
+        <tr>
+          <td>説明</td>
+          <td>
+            メール本文（最大1000文字）＋ 以下のメタ情報<br>
+            <code>📧 送信者: 名前 &lt;メールアドレス&gt;</code><br>
+            <code>📅 受信日時: YYYY/MM/DD HH:MM</code>
+          </td>
+        </tr>
+        <tr><td>カラム</td><td>設定画面で指定したカラム</td></tr>
+        <tr><td>優先度</td><td>中（固定）</td></tr>
+        <tr><td>担当者</td><td>担当者マッピングで設定したユーザー（なければ未割当）</td></tr>
+        <tr><td>締切日時</td><td>なし（登録後に手動で設定）</td></tr>
+        <tr><td>作成者</td><td>設定の「インポートユーザーID」（デフォルト: mail-import）</td></tr>
+        <tr>
+          <td>添付ファイル</td>
+          <td>
+            メールに添付されていたファイル（PDF・画像・Word・Excel 等）<br>
+            <strong>1ファイル最大 10MB</strong> まで取り込み<br>
+            <span style="font-size:13px;color:#666">
+              ※ 10MB 超え、または危険な拡張子（.php / .exe 等）はスキップ
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td>NEW バッジ</td>
+          <td>
+            メール由来のタスクには、未確認のしるしとして赤い「NEW」バッジを自動表示。<br>
+            カードを開いて中身を確認した瞬間に消えます（保存は不要）。
+          </td>
+        </tr>
+      </table>
+
+      <h3>マルチパートメール（HTMLメール）への対応</h3>
+      <p>
+        テキスト形式（text/plain）が含まれている場合はそちらを優先して使用します。
+        テキスト形式がなくHTML形式のみの場合は、HTMLタグを除去してテキストに変換します。
+      </p>
+    </section>
+
+    <!-- 7. 注意事項 -->
+    <section class="section" id="notes">
+      <h2 class="section-title"><span class="num">7</span>注意事項</h2>
+
+      <h3>📩 メールの既読について</h3>
+      <div class="note note-info">
+        <span class="note-icon">ℹ️</span>
+        <div>
+          IMAPモードでは、タスク登録後にメールが<strong>「既読」</strong>になります。
+          メール自体は削除されないため、メールソフトでそのまま読めます。<br>
+          クーロンが実行される（最大15分）前にメールソフトで開いた場合は「未読」のままです。
+        </div>
+      </div>
+
+      <h3>📌 特記事項：Xserver のメールアドレスを使用する場合</h3>
+      <div class="note note-info">
+        <span class="note-icon">📌</span>
+        <div>
+          Xserver は <strong>IMAP・POP3 の両方</strong>をサポートしています。
+          削除されるかどうかは「Xserver かどうか」ではなく、<strong>設定画面でどちらを選んだか</strong>で決まります。
+        </div>
+      </div>
+      <table>
+        <tr><th>設定画面の選択</th><th>メールの扱い</th><th>メールソフトで読めるか</th><th>推奨</th></tr>
+        <tr>
+          <td><strong>IMAP</strong></td>
+          <td>サーバーに残る（既読になるだけ）</td>
+          <td>✅ 読める</td>
+          <td>✅ 推奨</td>
+        </tr>
+        <tr>
+          <td><strong>POP3</strong></td>
+          <td>サーバーから<strong>完全に削除</strong>される</td>
+          <td>❌ 読めない</td>
+          <td>⛔ 非推奨</td>
+        </tr>
+      </table>
+      <div class="note note-ok" style="margin-top:12px">
+        <span class="note-icon">✅</span>
+        <div>
+          Xserver の普段使いのメールアドレスをタスク登録に使う場合は、
+          必ず <strong>IMAP を選択</strong>してください。
+          メールはそのまま残り、メールソフトでも引き続き読めます。
+        </div>
+      </div>
+
+      <h3>🗑️ POP3 使用時の注意</h3>
+      <div class="note note-danger">
+        <span class="note-icon">🚨</span>
+        <div>
+          <strong>POP3 を選ぶとメールがサーバーから完全に削除されます。</strong><br>
+          メールソフトで確認できなくなるため、<strong>普段使いのメールアドレスには絶対に使用しないでください。</strong>
+        </div>
+      </div>
+      <p>POP3 モードの動作の違いをまとめます：</p>
+      <table>
+        <tr><th>項目</th><th>IMAP（推奨）</th><th>POP3</th></tr>
+        <tr><td>処理対象</td><td>未読メールのみ</td><td>受信トレイの<strong>全メール</strong></td></tr>
+        <tr><td>処理後のメール</td><td>既読になる（残る）</td><td><strong>サーバーから削除</strong></td></tr>
+        <tr><td>メールソフトでの確認</td><td>✅ 可能</td><td>❌ 不可（削除済み）</td></tr>
+        <tr><td>推奨用途</td><td>普段使いのメールアドレス</td><td>タスク登録専用の捨てアドレス</td></tr>
+      </table>
+      <div class="note note-warn" style="margin-top:12px">
+        <span class="note-icon">⚠️</span>
+        <div>
+          POP3 は「タスク登録専用に新規作成した使い捨てのメールアドレス」に限定して使用してください。<br>
+          <strong>会社の業務メールアドレスには IMAP を使用してください。</strong>
+        </div>
+      </div>
+
+      <h3>⏱️ タスク登録までのタイムラグ</h3>
+      <div class="note note-info">
+        <span class="note-icon">ℹ️</span>
+        <div>
+          クーロンの実行間隔によって、メール受信からタスク登録まで最大15分かかります。
+          すぐに登録したい場合は、SSHでスクリプトを手動実行してください。
+        </div>
+      </div>
+
+      <h3>🔒 セキュリティ</h3>
+      <div class="note note-warn">
+        <span class="note-icon">⚠️</span>
+        <div>
+          <strong>メールパスワードが <code>mail-import-config.json</code> に平文で保存されます。</strong><br>
+          .htaccess によりWebからのアクセスはブロックされていますが、FTPやSSHでアクセスできる人は閲覧可能です。
+          セキュリティ上、受信専用の専用メールアドレスを使用することを推奨します。
+        </div>
+      </div>
+
+      <h3>🚫 allowed_from の重要性</h3>
+      <div class="note note-warn">
+        <span class="note-icon">⚠️</span>
+        <div>
+          <code>allowed_from</code> を空にすると、そのメールアドレスに届いた<strong>すべてのメール</strong>がタスク登録されます。
+          スパムメールもタスクになる可能性があるため、
+          <strong>必ず許可するアドレスを指定することを推奨</strong>します。
+        </div>
+      </div>
+
+      <h3>📤 転送メールを使う場合</h3>
+      <div class="note note-warn">
+        <span class="note-icon">⚠️</span>
+        <div>
+          別のメールアドレスから転送している場合、メールサーバーの設定によって
+          送信者（From）アドレスが変わることがあります。<br>
+          初回テスト後に <code>mail-import.log</code> を確認し、
+          「スキップ (送信元制限)」と記録されているアドレスを
+          <code>allowed_from</code> に追加してください。
+        </div>
+      </div>
+
+      <h3>📊 ログの確認方法</h3>
+      <p>
+        FTPクライアントで <code>mail-import.log</code> を開くと、処理の記録を確認できます。
+        Webブラウザからはアクセスできません（.htaccessで禁止）。
+      </p>
+      <pre><code>[2026-05-23 10:15:00] ===== メールインポート開始 =====
+[2026-05-23 10:15:00] [営業メール] ─────────────────────────────
+[2026-05-23 10:15:00] [営業メール] 接続先: sv12345.xserver.jp:993 (IMAP, SSL: はい)
+[2026-05-23 10:15:01] [営業メール] IMAP接続成功: sales@company.com
+[2026-05-23 10:15:01] [営業メール] INBOX: 8 件
+[2026-05-23 10:15:01] [営業メール] 2 件の未読メールを検出
+[2026-05-23 10:15:02]   登録完了: [案件Aの件] from client@example.com → 担当: tanaka
+[2026-05-23 10:15:02]   スキップ (送信元制限): spam@unknown.com
+[2026-05-23 10:15:02] [営業メール] IMAP接続クローズ
+[2026-05-23 10:15:02] [営業メール] 結果: 登録 1 件 / スキップ 1 件
+[2026-05-23 10:15:02] [サポートメール] ─────────────────────────────
+[2026-05-23 10:15:02] [サポートメール] 接続先: sv12345.xserver.jp:993 (IMAP, SSL: はい)
+[2026-05-23 10:15:03] [サポートメール] IMAP接続成功: support@company.com
+[2026-05-23 10:15:03] [サポートメール] INBOX: 3 件
+[2026-05-23 10:15:03] [サポートメール] 1 件の未読メールを検出
+[2026-05-23 10:15:03]   登録完了: [お問合せ：製品Bについて] from user@example.com
+[2026-05-23 10:15:03] [サポートメール] IMAP接続クローズ
+[2026-05-23 10:15:03] [サポートメール] 結果: 登録 1 件 / スキップ 0 件
+[2026-05-23 10:15:03] 全体結果: 登録 2 件 / スキップ 1 件
+[2026-05-23 10:15:03] ===== メールインポート完了 =====</code></pre>
+      <p style="font-size:12px;color:#888;margin-top:6px;">
+        ※ アカウントが1つだけの場合でも、同じ形式で <code>[アカウント名]</code> プレフィックスが付きます。
+      </p>
+    </section>
+
+    <!-- 8. トラブルシューティング -->
+    <section class="section" id="trouble">
+      <h2 class="section-title"><span class="num">8</span>トラブルシューティング</h2>
+
+      <div class="trouble">
+        <div class="trouble-q">🔌 接続テストで「接続失敗」になる</div>
+        <div class="trouble-a">
+          <ul>
+            <li>サーバー名が正しいか確認（Xserverのサーバーパネルで確認）</li>
+            <li>メールアドレスとパスワードが正しいか確認</li>
+            <li>SSL のチェックが適切か確認（Xserver は SSL あり＝993ポートが標準）</li>
+            <li>ポート番号が正しいか確認（IMAP+SSL: 993 / POP3+SSL: 995）</li>
+          </ul>
+          <div class="note note-info" style="margin-top:8px">
+            <span class="note-icon">ℹ️</span>
+            <div>
+              <code>mail-import.php</code> は PHP の imap 拡張を使用しません。
+              ソケット通信で直接メールサーバーと通信するため、
+              Xserver のクーロン環境でも動作します。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trouble">
+        <div class="trouble-q">📭 メールが届いているのにタスクが登録されない</div>
+        <div class="trouble-a">
+          <ul>
+            <li><code>mail-import.log</code> を確認し「スキップ (送信元制限)」が記録されていないか確認</li>
+            <li>スキップの場合は、ログに表示されているアドレスを <code>allowed_from</code> に追加</li>
+            <li>クーロンが正しく動いているか確認（サーバーパネルのクーロン設定を確認）</li>
+            <li>ボードIDとカラムIDの設定が正しいか確認</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="trouble">
+        <div class="trouble-q">📋 ログに「ボードIDが見つかりません」と出る</div>
+        <div class="trouble-a">
+          設定画面で正しいボードとカラムを選択して保存してください。
+          ボードを削除・再作成した場合はIDが変わるため、再設定が必要です。
+        </div>
+      </div>
+
+      <div class="trouble">
+        <div class="trouble-q">🔄 同じメールが何度もタスクに登録される</div>
+        <div class="trouble-a">
+          IMAPモードでは処理済みのメールを「既読」にすることで重複登録を防いでいます。
+          何らかの理由でフラグが正常に設定されなかった可能性があります。
+          ログを確認し、サーバー側のIMAP設定を確認してください。
+        </div>
+      </div>
+
+      <div class="trouble">
+        <div class="trouble-q">💾 設定を保存してもアカウント名などが元に戻る</div>
+        <div class="trouble-a">
+          <strong>最新版の <code>mail-import-settings.php</code> を使用しているか確認してください。</strong><br>
+          旧版では PHP ファイルを設定ファイルに使っていたため、サーバーの OPcache（バイトコードキャッシュ）の影響で
+          保存直後に古い内容が表示される問題がありました。<br>
+          最新版では設定を <code>mail-import-config.json</code>（JSON形式）で保存するよう変更済みのため、
+          この問題は解消されています。
+          <div class="note note-info" style="margin-top:8px">
+            <span class="note-icon">ℹ️</span>
+            <div>
+              最新版に更新後、初回「保存」を押すと <code>mail-import-config.json</code> が新規作成されます。
+              旧 <code>mail-import-config.php</code> は残っていても問題ありません（自動的に読み飛ばされます）。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trouble">
+        <div class="trouble-q">💾 設定を保存しても mail-import-config.json が作成されない</div>
+        <div class="trouble-a">
+          kanban フォルダへの書き込み権限を確認してください。
+          PHP から書き込みできるよう <strong>755</strong> または <strong>777</strong>（フォルダ）に設定してください。
+          Xserver では通常変更不要ですが、FTP で手動作成したフォルダの場合は確認が必要なことがあります。
+        </div>
+      </div>
+
+      <div class="trouble">
+        <div class="trouble-q">📧 設定画面が「管理者のみアクセス可」と出て開けない</div>
+        <div class="trouble-a">
+          管理者アカウントでログインしているか確認してください。
+          一般ユーザーはアクセスできません。
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. 設置場所の変更 -->
+    <section class="section" id="migrate">
+      <h2 class="section-title"><span class="num">9</span>設置場所の変更（サブドメイン→サブフォルダ）</h2>
+
+      <p>
+        カンバンをサブドメイン（例：<code>kanban.example.com</code>）から
+        メインドメインのサブフォルダ（例：<code>example.com/kanban/</code>）へ
+        移動したい場合の手順です。
+      </p>
+
+      <div class="note note-info">
+        <span class="note-icon">💡</span>
+        <div>
+          移動後のURLが変わるだけで、機能・設定・データはそのまま引き継がれます。
+        </div>
+      </div>
+
+      <h3>移行手順</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-body">
+            <strong>FTPで新しいフォルダにファイルをコピー</strong>
+            <p>
+              <code>public_html/kanban.example.com/</code> の中身を<br>
+              <code>public_html/kanban/</code> にまるごとコピーします。
+            </p>
+            <div class="note note-warn" style="margin-top:8px">
+              <span class="note-icon">⚠️</span>
+              <div>コピーが完了するまでサブドメインのフォルダは削除しないでください。</div>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-body">
+            <strong>新しいURLで動作確認</strong>
+            <p>ブラウザで以下にアクセスしてログイン・操作ができるか確認します：</p>
+            <pre><code>https://example.com/kanban/</code></pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-body">
+            <strong>クーロンのコマンドを更新</strong>
+            <p>Xserver サーバーパネル → クーロン設定 → コマンドを変更：</p>
+            <table>
+              <tr><th></th><th>コマンド</th></tr>
+              <tr>
+                <td>変更前</td>
+                <td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanban.ドメイン名/mail-import.php</code></td>
+              </tr>
+              <tr>
+                <td>変更後</td>
+                <td><code>/usr/bin/php /home/ユーザー名/ドメイン名/public_html/kanban/mail-import.php</code></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-body">
+            <strong>サブドメインの削除（任意）</strong>
+            <p>
+              動作確認が取れたら、Xserver サーバーパネルからサブドメインを削除できます。<br>
+              削除しなくても問題ありません（両方のURLでアクセス可能な状態になります）。
+            </p>
+            <div class="note note-danger" style="margin-top:8px">
+              <span class="note-icon">🚨</span>
+              <div>
+                <strong>サブドメインを削除するとフォルダも削除される場合があります。</strong><br>
+                必ず新しいフォルダへのコピーと動作確認が完了してから削除してください。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

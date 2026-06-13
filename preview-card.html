@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanvas - カード表示サンプル</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+    min-height: 100vh;
+    padding: 24px;
+    color: #333;
+  }
+
+  h2 {
+    color: white;
+    font-size: 16px;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+
+  .board { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .column {
+    background: rgba(244, 245, 247, 0.95);
+    border-radius: 8px;
+    padding: 12px;
+    width: 300px;
+  }
+  .column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 4px 12px;
+    border-bottom: 2px solid var(--col-color, #888);
+    margin-bottom: 12px;
+  }
+  .column-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .count {
+    background: rgba(0,0,0,0.1); color: #555;
+    font-size: 11px; padding: 2px 7px; border-radius: 10px; font-weight: 500;
+  }
+
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+
+  .card {
+    background: white;
+    border-radius: 6px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border-left: 3px solid #4a90e2;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); transform: translateY(-1px); }
+  .card.priority-high  { border-left-color: #e74c3c; }
+  .card.priority-medium { border-left-color: #f39c12; }
+  .card.priority-low   { border-left-color: #95a5a6; }
+
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; line-height: 1.3; }
+  .card-desc  {
+    font-size: 12px; color: #666; margin-bottom: 8px;
+    line-height: 1.4; white-space: pre-wrap;
+    max-height: 58px; overflow: hidden;
+  }
+  .card-meta {
+    display: flex; align-items: center;
+    font-size: 11px; color: #999;
+    flex-wrap: wrap; gap: 4px;
+  }
+
+  .priority-badge { padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+  .priority-badge.high   { background: #fee;    color: #e74c3c; }
+  .priority-badge.medium { background: #fef3e0; color: #f39c12; }
+  .priority-badge.low    { background: #f0f0f0; color: #777; }
+
+  .assignee-badge {
+    background: #e3f2fd; color: #1976d2;
+    padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 500;
+  }
+  .card-attach-badge {
+    background: #e3f2fd; color: #1976d2;
+    padding: 2px 5px; border-radius: 3px; font-size: 10px;
+  }
+  .updated-badge {
+    margin-left: auto; color: #999; font-size: 10px; white-space: nowrap;
+  }
+
+  /* モーダル部分 */
+  .modal-wrap {
+    margin-top: 32px;
+  }
+  .modal {
+    background: white;
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 480px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .modal h2 { font-size: 19px; margin-bottom: 20px; color: #333; }
+  .modal-info {
+    font-size: 11px; color: #999;
+    margin-top: -6px; margin-bottom: 14px;
+    line-height: 1.8;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: #555; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 10px 12px; border: 1px solid #ddd;
+    border-radius: 4px; font-size: 14px; font-family: inherit;
+    background: #f9f9f9;
+  }
+  .form-group textarea { resize: none; min-height: 70px; }
+</style>
+</head>
+<body>
+
+<h2>📋 カード表示サンプル（最終更新日時つき）</h2>
+
+<div class="board">
+
+  <!-- 未着手カラム -->
+  <div class="column" style="--col-color:#6c757d">
+    <div class="column-header">
+      <div class="column-title">📌 未着手 <span class="count">2</span></div>
+    </div>
+    <div class="cards">
+
+      <!-- 担当者・添付なし -->
+      <div class="card priority-high">
+        <div class="card-title">トップページのデザイン修正</div>
+        <div class="card-meta">
+          <span class="priority-badge high">高</span>
+          <span class="updated-badge">🕐 5/20 09:15</span>
+        </div>
+      </div>
+
+      <!-- 担当者あり・説明あり -->
+      <div class="card priority-medium">
+        <div class="card-title">お問い合わせフォームの入力チェック追加</div>
+        <div class="card-desc">電話番号の形式バリデーションを追加する。ハイフンあり・なし両方に対応。</div>
+        <div class="card-meta">
+          <span class="priority-badge medium">中</span>
+          <span class="assignee-badge">👤 田中</span>
+          <span class="updated-badge">🕐 5/21 17:42</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 進行中カラム -->
+  <div class="column" style="--col-color:#4a90e2">
+    <div class="column-header">
+      <div class="column-title">🔧 進行中 <span class="count">2</span></div>
+    </div>
+    <div class="cards">
+
+      <!-- 添付ファイルあり -->
+      <div class="card priority-high">
+        <div class="card-title">API仕様書の作成</div>
+        <div class="card-desc">エンドポイント一覧・リクエスト・レスポンス例を記載する。</div>
+        <div class="card-meta">
+          <span class="priority-badge high">高</span>
+          <span class="assignee-badge">👤 もとまつ</span>
+          <span class="card-attach-badge">📎 3</span>
+          <span class="updated-badge">🕐 5/22 11:03</span>
+        </div>
+      </div>
+
+      <!-- 低優先度 -->
+      <div class="card priority-low">
+        <div class="card-title">README更新</div>
+        <div class="card-meta">
+          <span class="priority-badge low">低</span>
+          <span class="assignee-badge">👤 鈴木</span>
+          <span class="updated-badge">🕐 5/22 08:30</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 完了カラム -->
+  <div class="column" style="--col-color:#5cb85c">
+    <div class="column-header">
+      <div class="column-title">✅ 完了 <span class="count">1</span></div>
+    </div>
+    <div class="cards">
+
+      <div class="card priority-medium">
+        <div class="card-title">ログイン画面のUI調整</div>
+        <div class="card-meta">
+          <span class="priority-badge medium">中</span>
+          <span class="assignee-badge">👤 もとまつ</span>
+          <span class="updated-badge">🕐 5/19 16:55</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- モーダル内の表示サンプル -->
+<div class="modal-wrap">
+  <h2 style="color:white;font-size:16px;margin-bottom:12px">📋 タスクを開いたとき（モーダル内）</h2>
+  <div class="modal">
+    <h2>タスクを編集</h2>
+    <div class="modal-info">
+      📅 登録: 2026/5/20 09:15（もとまつ）<br>
+      🕐 最終更新: 2026/5/22 11:03（田中）
+    </div>
+    <div class="form-group">
+      <label>タイトル *</label>
+      <input type="text" value="API仕様書の作成" readonly>
+    </div>
+    <div class="form-group">
+      <label>説明</label>
+      <textarea readonly>エンドポイント一覧・リクエスト・レスポンス例を記載する。</textarea>
+    </div>
+    <div class="form-group">
+      <label>担当</label>
+      <select disabled><option>田中</option></select>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

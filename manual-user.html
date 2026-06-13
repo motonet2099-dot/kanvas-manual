@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanvas - 一般ユーザー操作マニュアル</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+  }
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(74,144,226,0.3);
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 32px; font-weight: 700; }
+  .hero .subtitle { margin: 0; font-size: 16px; opacity: 0.95; line-height: 1.6; }
+  .hero .role-badge {
+    display: inline-block; background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 4px 14px; border-radius: 20px;
+    font-size: 13px; margin-top: 12px;
+  }
+  /* Kanvas ロゴ（ヒーロー内） */
+  .kanvas-logo {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-bottom: 6px; user-select: none;
+  }
+  .kanvas-logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 10px;
+    color: white; font-weight: 800; font-size: 28px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(250,112,154,0.5);
+  }
+  .kanvas-logo-text {
+    font-size: 36px; font-weight: 700; color: white;
+    letter-spacing: -0.5px;
+  }
+  .toc {
+    position: sticky; top: 24px; align-self: start;
+    background: white; border-radius: 10px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px); overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #7f8c8d;
+    margin: 0 0 12px 0; font-weight: 600;
+  }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc a {
+    display: block; padding: 6px 8px; color: #5d6d7e;
+    text-decoration: none; font-size: 13px;
+    border-radius: 4px; transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover { background: #ecf3fb; color: #4a90e2; border-left-color: #4a90e2; }
+  .content {
+    background: white; border-radius: 10px;
+    padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+  h2 {
+    font-size: 22px; color: #2c3e50;
+    margin-top: 40px; margin-bottom: 16px;
+    padding-bottom: 10px; border-bottom: 2px solid #4a90e2;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+  h3 {
+    font-size: 17px; color: #34495e;
+    margin-top: 24px; margin-bottom: 10px;
+    padding-left: 10px; border-left: 4px solid #4a90e2;
+    scroll-margin-top: 24px;
+  }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  ul li, ol li { margin: 5px 0; }
+  strong { color: #2c3e50; font-weight: 600; }
+  code {
+    background: #f4f6f8; color: #d63384;
+    padding: 2px 6px; border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9em; border: 1px solid #e8ebee;
+  }
+  hr { border: none; border-top: 1px solid #e1e8ed; margin: 32px 0; }
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 14px 0; font-size: 14px;
+  }
+  th, td { padding: 10px 14px; text-align: left; border: 1px solid #e1e8ed; }
+  th { background: #ecf3fb; color: #2c3e50; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  td:first-child { white-space: nowrap; }
+  .alert {
+    padding: 12px 16px; border-radius: 6px;
+    margin: 14px 0; border-left: 4px solid;
+    font-size: 14px;
+  }
+  .alert-info { background: #e3f2fd; border-color: #1976d2; color: #0d47a1; }
+  .alert-warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+  .alert-admin { background: #fde7e7; border-color: #c0392b; color: #c0392b; }
+  .card-preview {
+    background: white; border: 1px solid #e0e0e0;
+    border-left: 4px solid #e74c3c; border-radius: 6px;
+    padding: 12px 14px; max-width: 320px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    font-size: 14px; margin: 12px 0;
+  }
+  .card-preview .card-title { font-weight: 600; margin-bottom: 4px; }
+  .card-preview .card-desc { font-size: 12px; color: #666; margin-bottom: 8px; line-height: 1.4; }
+  .card-preview .card-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11px; color: #999; }
+  .badge { padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+  .badge-high { background: #fee; color: #e74c3c; }
+  .badge-attach { background: #e3f2fd; color: #1976d2; }
+  .badge-user { background: #e3f2fd; color: #1976d2; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; padding: 0 12px; }
+    .toc { position: static; max-height: none; margin-bottom: 16px; }
+    .content { padding: 20px; }
+    .hero { padding: 32px 16px; }
+    .hero h1 { font-size: 24px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; }
+  }
+  @media print {
+    body { background: white; }
+    .toc { display: none; }
+    .page { display: block; padding: 0; }
+    .hero { background: #4a90e2 !important; -webkit-print-color-adjust: exact; }
+    .content { box-shadow: none; border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-logo">
+    <div class="kanvas-logo-icon">K</div>
+    <div class="kanvas-logo-text">Kanvas</div>
+  </div>
+  <p class="subtitle">操作マニュアル</p>
+  <div class="role-badge">👤 一般ユーザー向け</div>
+</div>
+
+<div class="page">
+  <aside class="toc">
+    <h3>📑 目次</h3>
+    <ul>
+      <li><a href="#login">🔑 ログイン・ログアウト</a></li>
+      <li><a href="#session">⏱️ セッション</a></li>
+      <li><a href="#boards">📚 ボード操作</a></li>
+      <li><a href="#tasks">✅ タスク操作</a></li>
+      <li><a href="#attachments">📎 ファイル添付</a></li>
+      <li><a href="#mysettings">⚙️ マイ設定</a></li>
+      <li><a href="#mfa">🔐 2段階認証 (2FA)</a></li>
+      <li><a href="#security">🔒 セキュリティ</a></li>
+      <li><a href="#mail">📧 メール着信チェック</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <h2 id="login">🔑 ログイン・ログアウト</h2>
+
+    <h3>ログイン</h3>
+    <ol>
+      <li>ブラウザでアプリのURLを開く</li>
+      <li>ユーザーID とパスワードを入力して「ログイン」をクリック</li>
+    </ol>
+
+    <h3>ログアウト</h3>
+    <p>右上「☰」メニュー →「🚪 ログアウト」をクリック。</p>
+
+    <hr>
+
+    <h2 id="session">⏱️ セッションについて</h2>
+    <ul>
+      <li><strong>アイドルタイムアウト</strong>: 最後の操作から <strong>30分間</strong> 操作がない場合、自動的にログアウトされます</li>
+      <li><strong>セッション保持期間</strong>: ブラウザを閉じても <strong>24時間以内</strong> に再度開けばログイン状態が復元されます（30分以内に再アクセスした場合）</li>
+      <li>画面を開いている間は60秒ごとに自動更新が行われるため、見ているだけでもタイムアウトしません</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="boards">📚 ボード操作</h2>
+
+    <h3>ボードの切替</h3>
+    <p>画面左上のドロップダウン（「📋 ボード名 ▼」）をクリックするとボード一覧が表示されます。クリックするだけで切り替えられます。最後に見ていたボードは次回も自動的に表示されます（ブラウザ・端末ごとに記憶）。</p>
+
+    <h3>ボードの作成</h3>
+    <p>一般ユーザーでも自由に新しいボードを作成できます。</p>
+    <ol>
+      <li>左上ドロップダウン → 「＋ 新しいボードを作成」</li>
+      <li>絵文字とボード名を入力（例: 💼 仕事用）</li>
+      <li>「作成」をクリック</li>
+      <li>未着手 / 進行中 / 完了 の3カラムでスタート</li>
+    </ol>
+
+    <h3>ボードの名前変更</h3>
+    <ol>
+      <li>ボード切替ドロップダウン →「⚙️ ボード管理」を開く</li>
+      <li>変更したいボードの「編集」ボタンをクリック</li>
+      <li>絵文字・ボード名を編集して「保存」をクリック</li>
+    </ol>
+    <div class="alert alert-admin">⚠️ <strong>ボードの削除は管理者のみ</strong>可能です。削除が必要な場合は管理者にご依頼ください。</div>
+
+    <hr>
+
+    <h2 id="tasks">✅ タスク操作</h2>
+
+    <h3>タスクの追加</h3>
+    <p>右上の「＋ 新規タスク」ボタン、またはカラムヘッダー右の「＋」ボタンをクリックします。</p>
+    <p>入力できる項目:</p>
+    <ul>
+      <li><strong>タイトル</strong>（必須・最大100文字）</li>
+      <li><strong>説明</strong>（最大1000文字）</li>
+      <li><strong>優先度</strong>（高 / 中 / 低）</li>
+      <li><strong>担当者</strong></li>
+      <li><strong>カラム</strong>（初期配置先）</li>
+      <li><strong>締切日時</strong>（任意・分は10分単位で指定）</li>
+      <li><strong>添付ファイル</strong>（任意・複数可）</li>
+    </ul>
+
+    <h3>タスクの編集・削除</h3>
+    <p>カードをクリックすると編集モーダルが開きます。変更後「保存」、削除する場合は「削除」ボタン（赤）をクリック。</p>
+
+    <h3>説明欄を広げる（長文・メール本文向け）</h3>
+    <p>「説明」欄の<strong>右下にある小さな三角マーク（◢）</strong>をドラッグすると、説明欄を自由に拡縮できます。</p>
+    <ul>
+      <li><strong>縦方向にドラッグ</strong>: 説明欄が縦に伸びる</li>
+      <li><strong>横方向にドラッグ</strong>: 説明欄が横に広がり、<strong>モーダル枠も自動で追従して拡張</strong>される（最大で画面幅の95%まで）</li>
+      <li><strong>斜めにドラッグ</strong>: 縦横同時に拡縮可能</li>
+    </ul>
+    <div class="alert alert-info">↺ モーダルを閉じて開き直すと、サイズは元に戻ります。</div>
+
+    <h3>カラム間の移動</h3>
+    <ul>
+      <li><strong>PC</strong>: カードをドラッグして移動先カラムにドロップ</li>
+      <li><strong>スマホ</strong>: カードをタップ → 編集モーダル → カラムを選択して「保存」</li>
+    </ul>
+
+    <h3>カードの見方</h3>
+    <div class="card-preview">
+      <div class="card-title"><span style="background:#e74c3c;color:white;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:bold;letter-spacing:0.5px">NEW</span> タスクのタイトル</div>
+      <div class="card-desc">説明の冒頭（3行まで表示）</div>
+      <div class="card-meta">
+        <span class="badge badge-high">高</span>
+        <span class="badge badge-user">👤 担当者名</span>
+        <span class="badge badge-attach">📎 2</span>
+        <span style="padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600;background:#fde8e8;color:#e74c3c;white-space:nowrap">📅 5/31</span>
+        <span style="margin-left:auto;font-size:10px;color:#999;white-space:nowrap">🕐 5/22 14:15</span>
+      </div>
+    </div>
+    <ul>
+      <li><strong>🔴 NEW バッジ</strong>: メールから取り込まれた未読タスクに表示（赤く点滅）。<strong>カードを開けば自動的に消えます</strong></li>
+      <li>左端の色: 優先度（赤=高、黄=中、灰=低）</li>
+      <li>📎 件数: 添付ファイルの数</li>
+      <li>📅 締切日時: 締切が設定されている場合に表示（色で状態を示す）</li>
+      <li><strong>🕐 日時</strong>: <strong>最終更新日時</strong>（月/日 時:分）。タスクを最後に操作した日時が常に右端に表示されます</li>
+    </ul>
+    <table>
+      <thead><tr><th>色</th><th>状態</th></tr></thead>
+      <tbody>
+        <tr><td><span style="color:#e74c3c">●</span> 赤</td><td>期限超過</td></tr>
+        <tr><td><span style="color:#e65100">●</span> 橙</td><td>24時間以内</td></tr>
+        <tr><td><span style="color:#f57f17">●</span> 黄</td><td>2日以内</td></tr>
+        <tr><td><span style="color:#999">●</span> グレー</td><td>それ以降</td></tr>
+      </tbody>
+    </table>
+
+    <h3>タスクの詳細日時（編集モーダル）</h3>
+    <p>タスクカードをクリックして開くと、モーダル内に以下が表示されます。</p>
+    <div style="background:#f8f9fa;border-radius:6px;padding:12px 16px;font-size:12px;color:#666;line-height:2;border:1px solid #e0e0e0;margin:10px 0">
+      📅 登録: 2026/5/20 09:15（もとまつ）<br>
+      🕐 最終更新: 2026/5/22 14:15（田中）
+    </div>
+    <ul>
+      <li><strong>登録</strong>: タスクが作成された日時と作成者</li>
+      <li><strong>最終更新</strong>: タスクの内容変更・カラム移動を含む、最後に操作された日時と操作者</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="attachments">📎 ファイル添付</h2>
+
+    <h3>新規タスク作成時</h3>
+    <p>タスク作成モーダル内の「📎 ファイルを選択」から選択します。複数ファイルを一度に選択可能。タスクを「保存」すると自動でアップロードされます。</p>
+
+    <h3>既存タスクへの追加</h3>
+    <p>タスク編集モーダル内の「＋ ファイルを添付」をクリックしてファイルを選択します。即時アップロードされます。</p>
+
+    <h3>ダウンロード・削除</h3>
+    <ul>
+      <li><strong>ダウンロード</strong>: 編集モーダルのファイル名をクリック</li>
+      <li><strong>削除</strong>: ファイル名の右の「×」ボタンをクリック</li>
+    </ul>
+
+    <h3>制限事項</h3>
+    <ul>
+      <li>1ファイル最大 <strong>5MB</strong></li>
+      <li>実行ファイル（<code>.exe</code> <code>.sh</code> <code>.php</code> など）はアップロード不可</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="mysettings">⚙️ マイ設定</h2>
+    <p>右上「☰」メニュー →「⚙️ マイ設定」から自分のアカウント情報を変更できます。</p>
+
+    <h3>表示名の変更</h3>
+    <ol>
+      <li>「⚙️ マイ設定」を開く</li>
+      <li>表示名を編集して「保存」</li>
+    </ol>
+    <div class="alert alert-info">💡 表示名はカードの担当者表示などに使われます。ユーザーIDは変更できません。</div>
+
+    <h3>パスワードの変更</h3>
+    <ol>
+      <li>「⚙️ マイ設定」を開く</li>
+      <li><strong>現在のパスワード</strong>を入力</li>
+      <li>新しいパスワード（8文字以上）を2回入力</li>
+      <li>「保存」をクリック</li>
+    </ol>
+    <div class="alert alert-warning">⚠️ パスワードを忘れた場合は、管理者にリセットを依頼してください。</div>
+
+    <hr>
+
+    <h2 id="mfa">🔐 2段階認証 (2FA)</h2>
+    <p>ログイン時にパスワードに加えて、スマホアプリで生成される6桁コードが必要になる仕組みです。アカウントのセキュリティが大幅に向上します。</p>
+    <div class="alert alert-info">💡 2FAは任意機能です。設定するかしないかは各ユーザーが選べます。</div>
+
+    <h3>必要なもの</h3>
+    <p>スマホに以下のいずれかの認証アプリをインストールしてください（無料）：</p>
+    <ul>
+      <li><strong>Google Authenticator</strong>（Google公式）</li>
+      <li><strong>Microsoft Authenticator</strong></li>
+      <li><strong>Authy</strong></li>
+      <li><strong>1Password</strong> などのパスワード管理アプリ</li>
+    </ul>
+
+    <h3>有効化の手順</h3>
+    <ol>
+      <li>右上「☰」→「⚙️ マイ設定」を開く</li>
+      <li>下にスクロール →「🔐 2段階認証」セクションを確認</li>
+      <li>「2段階認証を有効化」ボタンをクリック</li>
+      <li>表示された<strong>QRコード</strong>を認証アプリの「＋」ボタン→「QRコードをスキャン」で読み取り</li>
+      <li>アプリに表示された<strong>6桁の数字</strong>を入力 →「確認して有効化」</li>
+      <li><strong>バックアップコード10個</strong>が表示される → 必ず保存（「コピー」or「印刷」ボタン）</li>
+      <li>「保存しました、次へ」をクリック</li>
+    </ol>
+    <div class="alert alert-warning">
+      ⚠️ <strong>バックアップコードは必ず安全な場所に保管してください。</strong><br>
+      スマホを紛失したり、認証アプリのデータが消えた時にログインするために必要です。<br>
+      各コードは <strong>1回のみ使用可能</strong> です。
+    </div>
+
+    <h3>ログイン時の流れ</h3>
+    <ol>
+      <li>ID とパスワードを入力 →「ログイン」</li>
+      <li>「🔐 2段階認証コードを入力」画面が表示される</li>
+      <li>スマホの認証アプリを開き、<strong>Kanvas の6桁コード</strong>を入力</li>
+      <li>「このデバイスを記憶する」にチェック → <strong>30日間</strong>はそのブラウザで2FA省略可能</li>
+      <li>「確認」でログイン完了</li>
+    </ol>
+    <div class="alert alert-info">💡 6桁コードが分からない時は、バックアップコード（8桁・ハイフン区切り）でもログインできます。</div>
+
+    <h3>マイ設定でできること（2FA有効時）</h3>
+    <ul>
+      <li><strong>🔄 バックアップコード再発行</strong> — 古いコードはすべて使えなくなり、新しい10個を発行</li>
+      <li><strong>📵 全デバイス記憶を解除</strong> — 「30日間記憶」した全デバイスをリセット（次回ログインで2FA必須に）</li>
+      <li><strong>2FAを無効化</strong> — パスワード再入力で2FAをオフにする</li>
+    </ul>
+
+    <h3>困ったとき</h3>
+    <table>
+      <thead><tr><th>状況</th><th>対処</th></tr></thead>
+      <tbody>
+        <tr><td>スマホを紛失した</td><td>バックアップコード（8桁）でログイン → 落ち着いてから新しいスマホで再設定</td></tr>
+        <tr><td>バックアップコードも無くした</td><td>管理者にリセットを依頼（管理者が2FAを解除してくれます）</td></tr>
+        <tr><td>コードを入れても弾かれる</td><td>スマホの時刻設定が「自動」になっているか確認（時刻ズレが原因）</td></tr>
+        <tr><td>毎回コード入力が面倒</td><td>「このデバイスを記憶」にチェックすれば30日間スキップ</td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <h2 id="security">🔒 セキュリティ</h2>
+
+    <h3>パスワードのルール</h3>
+    <ul>
+      <li>最小 <strong>8文字</strong>（10文字以上を推奨）</li>
+      <li>英数字・記号が使用可能</li>
+    </ul>
+
+    <h3>セッション管理</h3>
+    <ul>
+      <li>30分間操作がないと自動ログアウト</li>
+      <li>ブラウザを閉じても24時間以内・かつ30分以内に再アクセスすればログイン状態を維持</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="mail">📧 メール着信チェック</h2>
+    <p>メール取り込み機能が設定されている環境では、受信メールが自動でタスクとしてボードに登録されます。すぐに新着を確認したい時は、手動でチェックできます。</p>
+
+    <h3>手動でメールチェックする</h3>
+    <ol>
+      <li>右上「☰」メニューを開く</li>
+      <li>「📧 メール着信チェック」をクリック</li>
+      <li>「📧 メール確認中…」と表示された後、結果がトーストで通知される
+        <ul>
+          <li>新着あり → 「📬 N件取り込みました」と表示され、ボードが自動で再読み込みされます</li>
+          <li>新着なし → 「📭 新着メールはありませんでした」</li>
+          <li>設定エラー → エラー内容が表示されます</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="alert alert-info">💡 全ユーザーが実行できます（管理者専用機能ではありません）。</div>
+    <div class="alert alert-admin">⚠️ <strong>メール取り込みの設定（IMAP接続情報など）は管理者のみ</strong>変更できます。設定エラーが出る場合は管理者にご相談ください。</div>
+
+    <h3>NEW バッジについて</h3>
+    <p>メール経由で登録されたタスクには、「<strong>未読・未確認</strong>」のしるしとして赤い「NEW」バッジが表示されます。</p>
+    <ul>
+      <li>表示位置: カードのタイトル左横（赤くパルス点滅）</li>
+      <li>消えるタイミング: <strong>カードをクリックして編集モーダルを開いた瞬間</strong>（保存は不要）</li>
+      <li>手動で作成したタスクには付きません（メール由来タスクのみ）</li>
+    </ul>
+
+    <hr>
+
+    <p style="text-align:center;color:#95a5a6;font-size:12px;margin-top:32px">
+      📋 Kanvas - 一般ユーザー操作マニュアル
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>

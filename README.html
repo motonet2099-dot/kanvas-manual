@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanvas - Synology DS223j 設置手順書</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    padding: 0 24px;
+  }
+
+  /* ===== ヒーロー ===== */
+  .hero {
+    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+    color: white;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(74,144,226,0.3);
+  }
+  .hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .hero .subtitle {
+    margin: 0;
+    font-size: 16px;
+    opacity: 0.95;
+    line-height: 1.6;
+  }
+  /* Kanvas ロゴ */
+  .kanvas-logo {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-bottom: 6px; user-select: none;
+  }
+  .kanvas-logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    border-radius: 10px;
+    color: white; font-weight: 800; font-size: 28px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(250,112,154,0.5);
+  }
+  .kanvas-logo-text {
+    font-size: 36px; font-weight: 700; color: white;
+    letter-spacing: -0.5px;
+  }
+
+  /* ===== サイドバー目次 ===== */
+  .toc {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+  .toc h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7f8c8d;
+    margin: 0 0 12px 0;
+    font-weight: 600;
+  }
+  .toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .toc li {
+    margin: 0;
+  }
+  .toc a {
+    display: block;
+    padding: 6px 8px;
+    color: #5d6d7e;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 4px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover {
+    background: #ecf3fb;
+    color: #4a90e2;
+    border-left-color: #4a90e2;
+  }
+
+  /* ===== メインコンテンツ ===== */
+  .content {
+    background: white;
+    border-radius: 10px;
+    padding: 32px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e1e8ed;
+    margin-bottom: 48px;
+  }
+
+  h2 {
+    font-size: 24px;
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #4a90e2;
+    scroll-margin-top: 24px;
+  }
+  h2:first-child { margin-top: 0; }
+
+  h3 {
+    font-size: 18px;
+    color: #34495e;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 4px solid #4a90e2;
+    scroll-margin-top: 24px;
+  }
+
+  h4 {
+    font-size: 15px;
+    color: #34495e;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin: 12px 0;
+  }
+
+  ul, ol {
+    margin: 10px 0;
+    padding-left: 24px;
+  }
+  ul li, ol li {
+    margin: 6px 0;
+  }
+
+  strong { color: #2c3e50; font-weight: 600; }
+
+  /* ===== コード ===== */
+  code {
+    background: #f4f6f8;
+    color: #d63384;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9em;
+    border: 1px solid #e8ebee;
+  }
+
+  pre {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid #34495e;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+  }
+
+  /* ===== 引用 ===== */
+  blockquote {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 4px;
+    color: #856404;
+  }
+  blockquote p {
+    margin: 4px 0;
+  }
+
+  /* ===== 区切り線 ===== */
+  hr {
+    border: none;
+    border-top: 1px solid #e1e8ed;
+    margin: 36px 0;
+  }
+
+  /* ===== テーブル ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid #e1e8ed;
+  }
+  th {
+    background: #ecf3fb;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* ===== カスタムスタイル ===== */
+  .feature-list li::before {
+    content: "✓ ";
+    color: #27ae60;
+    font-weight: bold;
+  }
+  .feature-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .feature-list li {
+    padding-left: 24px;
+    text-indent: -16px;
+  }
+
+  .step {
+    background: #f8fbff;
+    border-left: 4px solid #4a90e2;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 12px 0;
+  }
+  .step .step-num {
+    display: inline-block;
+    background: #4a90e2;
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 14px 0;
+    border-left: 4px solid;
+  }
+  .alert-info {
+    background: #e3f2fd;
+    border-color: #1976d2;
+    color: #0d47a1;
+  }
+  .alert-warning {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+  }
+  .alert-danger {
+    background: #fee;
+    border-color: #e74c3c;
+    color: #c0392b;
+  }
+  .alert-success {
+    background: #e8f5e9;
+    border-color: #2e7d32;
+    color: #1b5e20;
+  }
+
+  /* ===== モバイル ===== */
+  @media (max-width: 900px) {
+    .page {
+      grid-template-columns: 1fr;
+      padding: 0 12px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      margin-bottom: 16px;
+    }
+    .content {
+      padding: 20px;
+    }
+    .hero {
+      padding: 32px 16px;
+    }
+    .hero h1 {
+      font-size: 24px;
+    }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; }
+  }
+
+  /* ===== 印刷用 ===== */
+  @media print {
+    body { background: white; }
+    .toc { display: none; }
+    .page { display: block; padding: 0; }
+    .hero { background: #4a90e2 !important; -webkit-print-color-adjust: exact; }
+    .content {
+      box-shadow: none;
+      border: none;
+      padding: 0;
+    }
+    pre, code { font-size: 11px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kanvas-logo">
+    <div class="kanvas-logo-icon">K</div>
+    <div class="kanvas-logo-text">Kanvas</div>
+  </div>
+  <p class="subtitle">
+    Synology DS223j 設置手順書<br>
+    複数人で共有して使えるカンバン方式タスク管理アプリ
+  </p>
+</div>
+
+<div class="page">
+  <aside class="toc">
+    <h3>📑 目次</h3>
+    <ul>
+      <li><a href="#features">✨ 特徴</a></li>
+      <li><a href="#structure">📦 ファイル構成</a></li>
+      <li><a href="#setup">🚀 設置手順</a></li>
+      <li><a href="#boards">📚 複数ボード</a></li>
+      <li><a href="#columns">🗂️ カラム カスタマイズ</a></li>
+      <li><a href="#users">👥 ユーザー管理</a></li>
+      <li><a href="#mobile">📱 スマホ アクセス</a></li>
+      <li><a href="#security">🔒 セキュリティ</a></li>
+      <li><a href="#troubleshoot">🛠️ トラブル対処</a></li>
+      <li><a href="#backup">💾 バックアップ</a></li>
+      <li><a href="#customize">🆙 カスタマイズ</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <p>Synology DS223j の Web Station 上で動作し、PC・スマホからアクセス可能です。ユーザーは管理画面から自由に追加・削除できます。</p>
+
+    <h2 id="features">✨ 特徴</h2>
+    <ul class="feature-list">
+      <li><strong>複数ボード対応</strong> - 「Kanvas」「仕事用」「家庭用」など用途別に作成可能、画面上部でワンクリック切替</li>
+      <li>各ボードは独自のカラム・タスクを持つ(完全独立)</li>
+      <li><strong>カラム(未着手/進行中/完了など)は自由にカスタマイズ可能</strong> - 追加・名前変更・絵文字・色・並び替え・削除</li>
+      <li>ドラッグ&ドロップでタスク移動(PC)、タップで編集(スマホ)</li>
+      <li>ユーザーは管理画面から <strong>自由に追加・削除可能</strong>(初期は1人だけ登録)</li>
+      <li><strong>管理者</strong> と <strong>一般ユーザー</strong> の2権限
+        <ul style="list-style:disc;padding-left:24px;margin-top:6px">
+          <li>管理者: ユーザー追加/削除、カラム管理、ボード削除、他人のパスリセット</li>
+          <li>一般: タスク操作、ボード作成、自分の表示名とパスワードの変更</li>
+        </ul>
+      </li>
+      <li>タスクごとに担当者の割当が可能</li>
+      <li>「誰が作成・最終更新したか」を記録</li>
+      <li><strong>ファイル添付機能</strong> - タスクにファイルを添付可能（新規作成・編集どちらも対応）。PDF・画像・Word等、1ファイル5MBまで。カードに 📎 件数バッジ表示</li>
+      <li><strong>メール取り込み機能</strong> - 受信メールをタスクとして自動登録（cron）。<strong>ハンバーガーメニューから手動チェックも可能</strong>。複数アカウント対応。添付ファイルも自動取り込み（最大10MB）、未読タスクには赤い「NEW」バッジを表示</li>
+      <li>スマホレスポンシブ対応(ホーム画面追加でアプリ風に使える)</li>
+      <li><strong>独自ブランド「Kanvas」ロゴ＆ファビコン</strong> - ヘッダーに K アイコン（ピンク→黄グラデーション）、ブラウザタブにも同じアイコンが表示される</li>
+      <li><strong>2段階認証 (2FA)</strong> - TOTP方式（Google Authenticator等のアプリ対応）。任意設定・バックアップコード10個・「このデバイスを30日記憶」機能・管理者リセット対応</li>
+      <li><strong>自動バックアップ＋世代管理</strong> - cron で定期実行、設定した世代数を超えた古いZIPを自動削除（管理画面から世代数・添付有無を設定可能）</li>
+    </ul>
+
+    <h2 id="structure">📦 ファイル構成</h2>
+<pre><code>kanban-nas/
+├── index.php                # メイン画面(ログイン+カンバンUI+ボード切替)
+├── boards.php               # ボード管理画面
+├── users.php                # ユーザー管理画面
+├── columns.php              # カラム管理画面
+├── api.php                  # バックエンドAPI
+├── setup.php                # 初期セットアップ(管理者1人のみ登録)
+├── backup.php               # バックアップ管理画面
+├── backup-cli.php           # 自動バックアップスクリプト(cron実行用)
+├── mail-import.php          # メール取り込みスクリプト(cron実行用)
+├── mail-import-settings.php # メール取り込み設定画面
+├── lib-2fa.php              # 2段階認証ライブラリ(TOTP/Base32)
+├── favicon.svg              # ブラウザタブ用アイコン
+├── .htaccess                # セキュリティ設定
+├── data/                    # データ保存先
+│   ├── .htaccess            # データへの直接アクセスを禁止
+│   ├── users.json           # ユーザーアカウント
+│   ├── boards.json          # ボード一覧
+│   ├── tasks-{boardId}.json # ボードごとのタスク
+│   ├── columns-{boardId}.json # ボードごとのカラム設定
+│   └── attachments/         # 添付ファイル保存先（自動作成）
+│       └── {taskId}/        # タスクIDごとのフォルダ
+└── README.md                # この手順書</code></pre>
+
+    <h2 id="setup">🚀 設置手順(DS223j)</h2>
+
+    <h3>ステップ1: 必要なパッケージをインストール</h3>
+    <div class="step">
+      <p><span class="step-num">1</span><strong>DSM(Synologyの管理画面)</strong> にブラウザでログイン</p>
+      <p><span class="step-num">2</span><strong>パッケージセンター</strong> から以下をインストール:</p>
+      <ul style="margin-left:36px;list-style:disc">
+        <li><strong>Web Station</strong></li>
+        <li><strong>PHP 8.2</strong>(または最新のPHP 7.4以上)</li>
+      </ul>
+      <p><span class="step-num">3</span>Web Station を開いて、PHPプロファイルが「PHP 8.2」(または7.4以上)になっていることを確認</p>
+    </div>
+
+    <h3>ステップ2: Webサービスを作成</h3>
+    <div class="step">
+      <ol>
+        <li>Web Station → <strong>Web Service</strong> → <strong>作成</strong></li>
+        <li>名前: <code>kanban</code>(任意)</li>
+        <li>タイプ: <strong>PHP</strong></li>
+        <li>PHP プロファイル: PHP 8.2(またはインストール済みのバージョン)</li>
+        <li>ドキュメントルート: <code>web/kanban</code> を選択(または新規作成)</li>
+        <li>「次へ」→「作成」</li>
+      </ol>
+    </div>
+
+    <h3>ステップ3: Webポータルを作成</h3>
+    <div class="step">
+      <ol>
+        <li>Web Station → <strong>Webポータル</strong> → <strong>作成</strong></li>
+        <li>ポータルタイプ: <strong>ポートベース</strong>(おすすめ。例: 8080番ポート)</li>
+        <li>サービス: ステップ2で作った <code>kanban</code> を選択</li>
+        <li>「作成」</li>
+      </ol>
+      <p>これでURLが決まります:</p>
+      <ul>
+        <li>LAN内: <code>http://NASのIP:8080/</code></li>
+        <li>例: <code>http://192.168.1.10:8080/</code></li>
+      </ul>
+    </div>
+
+    <h3>ステップ4: ファイルをアップロード</h3>
+    <div class="step">
+      <ol>
+        <li><strong>File Station</strong> を開く</li>
+        <li>ドキュメントルート(例: <code>/web/kanban/</code>)に移動</li>
+        <li>このフォルダ内の全ファイル(index.php、boards.php、users.php、columns.php、api.php、setup.php、.htaccess)をアップロード</li>
+        <li><code>data</code> フォルダごとアップロード(中の.htaccessも含めて)</li>
+      </ol>
+    </div>
+
+    <h3>ステップ5: 権限を設定</h3>
+    <div class="step">
+      <p><code>File Station</code> で <code>kanban</code> フォルダを右クリック → <strong>プロパティ</strong> → <strong>権限</strong> タブ</p>
+      <ul>
+        <li><code>http</code> ユーザーに <strong>読み取り</strong> 権限を付与</li>
+        <li><code>data</code> フォルダには <code>http</code> ユーザーに <strong>読み取り+書き込み</strong> 権限を付与</li>
+        <li>「サブフォルダにも適用」にチェック</li>
+      </ul>
+    </div>
+    <div class="alert alert-warning">
+      <strong>重要:</strong> PHPがJSONファイルや添付ファイルを書き込めないと動作しません。動かない場合は、SSHで以下を実行してください。<br>
+      <code>data/attachments/</code> は最初のアップロード時に自動作成されますが、<code>data/</code> フォルダの権限が正しくないと失敗します。
+<pre><code>sudo chown -R http:http /volume1/web/kanban
+sudo chmod -R 775 /volume1/web/kanban/data</code></pre>
+    </div>
+
+    <h3>ステップ6: 初期セットアップ(管理者1人だけ登録)</h3>
+    <div class="step">
+      <ol>
+        <li>ブラウザで <code>http://NASのIP:8080/setup.php</code> にアクセス</li>
+        <li><strong>管理者となるあなた自身のアカウント</strong> を登録:
+          <ul style="list-style:disc;padding-left:24px">
+            <li>ユーザーID(英数字、例: <code>motomatsu</code>)</li>
+            <li>表示名(例: <code>もとまつ</code>)</li>
+            <li>パスワード(8文字以上、覚えにくいものを推奨)</li>
+          </ul>
+        </li>
+        <li>「管理者として登録」をクリック</li>
+        <li>完了画面が出たら、<strong>setup.phpファイルを削除</strong>(セキュリティのため)</li>
+      </ol>
+    </div>
+
+    <h3>ステップ7: 他のユーザーを追加</h3>
+    <div class="step">
+      <ol>
+        <li>ブラウザで <code>http://NASのIP:8080/</code> を開いて、ステップ6で作った管理者でログイン</li>
+        <li>右上の <strong>「☰」</strong> →「⚙️ ユーザー管理」をクリック</li>
+        <li><strong>「＋ ユーザー追加」</strong> ボタンから、メンバーを1人ずつ追加
+          <ul style="list-style:disc;padding-left:24px">
+            <li>ID、表示名、初期パスワードを入力</li>
+            <li>「管理者にする」のチェックは、その人にも管理権限を持たせる場合のみON</li>
+          </ul>
+        </li>
+        <li>全員分を追加すれば運用開始</li>
+      </ol>
+    </div>
+    <div class="alert alert-info">
+      💡 一般ユーザーには初期パスワードを伝えれば、各自ログイン後に自分でパスワードを変更できます。
+    </div>
+
+    <hr>
+
+    <h2 id="boards">📚 複数ボードについて</h2>
+    <p>カンバンを複数の用途に分けて使えます。例えば「Kanvas(個人)」「仕事用」「家庭用」「プロジェクトA」など、それぞれ独立したボードとして運用できます。</p>
+
+    <h3>ボードの切替</h3>
+    <p>カンバン画面の左上にあるドロップダウン(「📋 Kanvas ▼」)をクリックすると、登録されているボードの一覧が表示されます。クリックするだけで切り替えられます。</p>
+    <p>メニューには以下の項目があります。</p>
+    <ul>
+      <li>既存のボード一覧(タスク数も表示)</li>
+      <li>「＋ 新しいボードを作成」 - その場で新規ボード作成</li>
+      <li>「⚙️ ボード管理」 - boards.php に飛んで詳細管理</li>
+    </ul>
+
+    <h3>ボードの作成</h3>
+    <p>誰でも(一般ユーザーも)新しいボードを作成できます。</p>
+    <ol>
+      <li>カンバン画面のドロップダウン → 「＋ 新しいボードを作成」</li>
+      <li>または <code>boards.php</code> から「＋ ボード追加」</li>
+      <li>絵文字とボード名を入力(例: 💼 仕事用)</li>
+      <li>「作成」をクリック</li>
+      <li>既定の3カラム(未着手/進行中/完了)でスタート、後でカラムを自由にカスタマイズ可能</li>
+    </ol>
+
+    <h3>ボードの編集・削除</h3>
+    <p><code>boards.php</code>(ヘッダーの「⚙️ ボード管理」または「📚 ボード管理」リンクから)を開きます。</p>
+    <ul>
+      <li><strong>編集</strong>(誰でも): 名前と絵文字を変更</li>
+      <li><strong>削除</strong>(管理者のみ): ボードと、そのボードのすべてのタスク・カラム設定が完全に削除されます
+        <ul style="list-style:disc;padding-left:24px">
+          <li>誤削除防止のため、削除時に「ボード名を入力して確認」が必要です</li>
+          <li>最後の1ボードは削除できません(必ず1つは残る)</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>既存データの自動移行</h3>
+    <div class="alert alert-success">
+      このバージョンに更新すると、既存のタスクとカラムが自動的に「Kanvas」という名前の既定ボードに移行されます。何もしなくても、これまでのタスクは全部そのまま使えます。
+    </div>
+
+    <h3>例: 5ボード構成</h3>
+<pre><code>📋 Kanvas     ← もとからある
+💼 仕事用           ← 新規作成
+🏠 家庭用           ← 新規作成
+🚀 プロジェクトA    ← 新規作成
+🛒 買い物リスト     ← 新規作成</code></pre>
+    <p>それぞれが独立したカラム・タスクを持つので、用途別に最適なカラム構成にできます。</p>
+
+    <h3>前回見たボードを覚える</h3>
+    <p>ブラウザのlocalStorageに最後に見ていたボードIDを記録するので、次回開いた時もそのボードが自動的に表示されます(端末・ブラウザごと)。</p>
+
+    <hr>
+
+    <h2 id="columns">🗂️ カラムのカスタマイズについて</h2>
+    <p>カンバンのカラム(未着手/進行中/完了など)は、管理者ならログイン後に右上の <strong>「☰」→「🗂️ カラム管理」</strong> から自由に編集できます。</p>
+
+    <h3>できること</h3>
+    <ul>
+      <li><strong>新規追加</strong>: 「＋ カラム追加」ボタン
+        <ul style="list-style:disc;padding-left:24px">
+          <li>絵文字(例: 📌 🔧 ✅ 📝 🚀 💡 ⏳ 🔥 ⭐)</li>
+          <li>カラム名(例: レビュー中、待機中、却下など)</li>
+          <li>色(プリセット12色+任意のカラーピッカー)</li>
+        </ul>
+      </li>
+      <li><strong>編集</strong>: 各カラムの「編集」ボタンで名前・絵文字・色を変更</li>
+      <li><strong>並び替え</strong>: ▲▼ ボタンで上下に移動(並び順がカンバンの表示順)</li>
+      <li><strong>削除</strong>: 各カラムの「削除」ボタン
+        <ul style="list-style:disc;padding-left:24px">
+          <li>そのカラムにタスクが残っている場合は、移動先カラムを選ぶダイアログが出ます</li>
+          <li>タスクは自動的に移動先カラムへ移されるので、タスクを失うことはありません</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>制限</h3>
+    <ul>
+      <li><strong>最後の1つは削除できません</strong>: カラムが必ず1つは残ります</li>
+      <li><strong>タスクがあるカラムを削除する時</strong>: 必ず移動先を指定する必要があります</li>
+    </ul>
+
+    <h3>例: 5カラム構成にする場合</h3>
+    <p>「未着手」「進行中」「完了」の3つに加えて、「レビュー中」「保留」を追加すると、以下のような使い方ができます。</p>
+<pre><code>📌 バックログ → 🔧 進行中 → 👀 レビュー中 → ✅ 完了
+                                 ↓
+                            ⏸️ 保留</code></pre>
+    <p>カラムを思いつくたびに自由に追加・削除できるので、最初は少なく始めて運用しながら調整するのがおすすめです。</p>
+
+    <hr>
+
+    <h2 id="users">👥 ユーザー管理について</h2>
+
+    <h3>管理者の権限</h3>
+    <ul class="feature-list">
+      <li>ユーザーの追加・削除</li>
+      <li>他のユーザーの表示名・パスワードのリセット</li>
+      <li>管理者権限の付与・解除</li>
+      <li>自分自身の情報を編集</li>
+    </ul>
+
+    <h3>一般ユーザーの権限</h3>
+    <ul class="feature-list">
+      <li>カンバンのタスク追加・編集・削除・移動</li>
+      <li>自分の表示名・パスワードの変更</li>
+    </ul>
+    <p style="color:#c0392b">❌ 他のユーザーの追加・削除はできない</p>
+
+    <h3>安全装置</h3>
+    <ul>
+      <li><strong>自分自身は削除不可</strong>: 誤って自分を削除してロックアウトされない</li>
+      <li><strong>最後の管理者は削除・降格不可</strong>: 全員一般になって誰も管理できなくなるのを防止</li>
+    </ul>
+
+    <h3>ユーザーを削除した場合</h3>
+    <p>タスクは残ります。削除したユーザーが担当だったタスクは、担当者表示が消えます(タスク自体は残るので、別の人を担当に割り当て直すか未割当のままにできます)。</p>
+
+    <hr>
+
+    <h2 id="mobile">📱 スマホからのアクセス</h2>
+
+    <h3>LAN内(自宅Wi-Fi)から</h3>
+    <p>スマホをNASと同じWi-Fiに接続し、ブラウザで <code>http://NASのIP:8080/</code> を開く。</p>
+    <p>ホーム画面に追加すればアプリのように使えます:</p>
+    <ul>
+      <li><strong>iPhone(Safari)</strong>: 共有ボタン → 「ホーム画面に追加」</li>
+      <li><strong>Android(Chrome)</strong>: メニュー → 「ホーム画面に追加」</li>
+    </ul>
+
+    <h3>外出先から(Synology QuickConnect)</h3>
+
+    <h4>QuickConnectの設定</h4>
+    <ol>
+      <li>DSM → <strong>コントロールパネル</strong> → <strong>外部アクセス</strong> → <strong>QuickConnect</strong></li>
+      <li>QuickConnect を有効化</li>
+      <li>Synologyアカウントでログイン(または新規作成)</li>
+      <li>QuickConnect ID を決める(例: <code>motomatsu-home</code>)</li>
+    </ol>
+
+    <h4>Webサービスへの外部公開</h4>
+    <p>QuickConnect経由で Web Station にアクセスする設定:</p>
+    <ol>
+      <li>DSM → <strong>コントロールパネル</strong> → <strong>アプリケーションポータル</strong> → <strong>アプリケーション</strong></li>
+      <li>または Web Station のリバースプロキシ設定で、QuickConnect URL + <code>/kanban</code> でアクセスできるよう設定</li>
+    </ol>
+
+    <div class="alert alert-info">
+      <strong>代替案(より簡単): Tailscale を使う方法</strong><br>
+      ポート開放不要、設定簡単、無料(個人20台まで)、セキュリティも強固です。<br>
+      NURO光のような MAP-E 環境ではこちらが特におすすめです。
+      <ol style="margin-top:8px">
+        <li>DSMのパッケージセンターから「Tailscale」をインストール</li>
+        <li>NASをTailscaleネットワークに参加させる</li>
+        <li>スマホ・PCにもTailscaleアプリをインストール</li>
+        <li>外出先から <code>http://NASのTailscale名:8080/</code> でアクセス</li>
+      </ol>
+    </div>
+
+    <hr>
+
+    <h2 id="security">🔒 セキュリティのおすすめ設定</h2>
+    <ol>
+      <li><strong>自動ブロック</strong>: DSM → コントロールパネル → セキュリティ → 自動ブロック を有効化</li>
+      <li><strong>2段階認証</strong>(DSM側): QuickConnect 経由なら必ずON</li>
+      <li><strong>強いパスワード</strong>: カンバンのユーザーパスワードは8文字以上必須（10文字以上を推奨）</li>
+      <li><strong>setup.phpを削除</strong>: 初期セットアップ後は不要、残しておくとリスク</li>
+      <li><strong>HTTPS化</strong>: 外部公開する場合は Let's Encrypt で必ずHTTPSに</li>
+    </ol>
+
+    <h3>セッション管理（仕様）</h3>
+    <ul>
+      <li><strong>アイドルタイムアウト</strong>: 最後の操作から <strong>30分間</strong> 何も操作がなかった場合、自動的にログアウトされます</li>
+      <li><strong>セッション有効期限</strong>: ブラウザを閉じた場合でも、最大24時間セッションが保持されます（30分以内に再アクセスすれば自動でログイン状態が復元されます）</li>
+      <li>ログイン状態はサーバー側で管理されるため、ブラウザのCookieを削除しても同様にログアウトされます</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="troubleshoot">🛠️ よくあるトラブル</h2>
+
+    <h3>「セットアップは既に完了しています」と出る</h3>
+    <p>→ <code>data/users.json</code> が既に存在。再セットアップしたい場合は File Station から <code>data/users.json</code> を削除してから setup.php を開きます(既存のタスクは残ります)。</p>
+
+    <h3>ログインできない</h3>
+    <p>→ パスワードが違うか、<code>data/users.json</code> が読み込めていません。File Station で権限を確認。</p>
+    <p>→ ユーザーIDを忘れた場合、SSHでログインして <code>cat /volume1/web/kanban/data/users.json</code> で確認。</p>
+
+    <h3>管理者パスワードを忘れた</h3>
+    <ol>
+      <li>SSH接続して <code>/volume1/web/kanban/data/users.json</code> をテキスト編集</li>
+      <li>該当ユーザーの <code>password</code> 値を空にする</li>
+      <li>setup.php を再実行(users.jsonを一旦削除 → 新管理者を登録 → 必要なら他ユーザーは管理画面から再追加)</li>
+    </ol>
+
+    <h3>タスクが保存されない / 「保存に失敗しました」エラー</h3>
+    <p>→ <code>data/</code> フォルダに http ユーザーの書き込み権限がありません。</p>
+<pre><code>sudo chown -R http:http /volume1/web/kanban/data
+sudo chmod -R 775 /volume1/web/kanban/data</code></pre>
+
+    <h3>ファイルをアップロードできない / 「フォルダの作成に失敗しました」エラー</h3>
+    <p>→ <code>data/</code> フォルダに http ユーザーの書き込み権限がありません。SSHで以下を実行してください。</p>
+<pre><code>sudo chown -R http:http /volume1/web/kanban/data
+sudo chmod -R 775 /volume1/web/kanban/data</code></pre>
+
+    <h3>ドラッグ&ドロップがスマホで効かない</h3>
+    <p>→ スマホブラウザのドラッグ&ドロップは挙動が不安定なので、カードをタップ → 編集画面 → ステータスを変更で移動してください。</p>
+
+    <h3>「最後の管理者は削除できません」のエラー</h3>
+    <p>→ 管理者を削除する前に、他のユーザーを先に管理者に昇格させてください。最低1人の管理者は必要です。</p>
+
+    <hr>
+
+    <h2 id="backup">💾 バックアップ</h2>
+    <p><code>data/</code> フォルダ全体をコピーすればバックアップ完了。Synology の <strong>Hyper Backup</strong> で <code>/web/kanban/data</code> を定期バックアップ対象に入れておくと安心です。</p>
+    <p>主なファイル・フォルダ:</p>
+    <ul>
+      <li><code>data/users.json</code> - 全ユーザーアカウント</li>
+      <li><code>data/boards.json</code> - 全ボード一覧</li>
+      <li><code>data/tasks-{boardId}.json</code> - 各ボードのタスク</li>
+      <li><code>data/columns-{boardId}.json</code> - 各ボードのカラム設定</li>
+      <li><code>data/attachments/</code> - タスクへの添付ファイル（容量に注意）</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="customize">🆙 カスタマイズについて</h2>
+    <p>「期限日を追加したい」「タグ機能が欲しい」「コメント機能を付けたい」「通知メール機能」など、index.php と api.php を編集することで対応可能です。</p>
+    <p>要望があれば、編集箇所をご案内します。</p>
+
+    <hr>
+
+    <p style="text-align:center;color:#95a5a6;font-size:12px;margin-top:32px">
+      📋 Kanvas v3.1 - ファイル添付機能追加版<br>
+      Synology DS223j 向けセルフホストカンバンアプリ
+    </p>
+
+  </main>
+</div>
+
+</body>
+</html>
